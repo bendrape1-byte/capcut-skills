@@ -38,5 +38,5 @@ You also need `ffmpeg` (`brew install ffmpeg`). To update, run `git pull` follow
 
 - Close CapCut before Claude writes a project. CapCut overwrites project files when it saves.
 - Claude copies your project and writes to the copy. It never edits your originals.
-- A built project isn't verified until someone has looked at it in CapCut. If computer use is enabled,
-  Claude opens it and checks; if not, it asks you to.
+- A built project isn't verified until someone has looked at it in CapCut. Claude checks the file itself and
+  then tells you which timestamps to look at.

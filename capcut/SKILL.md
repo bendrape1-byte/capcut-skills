@@ -25,9 +25,9 @@ Mac only, CapCut desktop 9.x. The project format is not official; every fact in 
 2. **Never edit the user's project in place.** Copy it (`capcut.copy_project(src, new_name)`) and write the copy.
    For a revision, build under a new name (`… v2`) so the user's own tweaks survive.
 3. **Write every copy of the timeline** (`draft_info.json`, `template-2.tmp`, `Timelines/*/…`); `capcut.save()` does.
-4. **Unverified until seen in CapCut.** If computer use is available, open the project in CapCut (background app
-   tools), scrub to a few points and look at the player. Otherwise say plainly that the user has to check it.
-   Quit CapCut again before the next write.
+4. **Unverified until seen in CapCut.** Check everything you can from the file (refs resolve, no overlaps, all
+   timeline copies equal), then tell the user exactly what to look at and where (timestamps). Do not drive CapCut
+   with computer use unless the user asks for it.
 5. When a preset is in use, client choices come from the preset; CapCut mechanics come from here.
 
 ## Files

@@ -13,7 +13,15 @@ Builder: `scripts/inverted_captions.py`. **Verified by writing, 2026-10-19:** "1
 
 ```bash
 ~/.claude/capcut/.venv/bin/python ~/.claude/skills/capcut/scripts/inverted_captions.py "<project>" "<project> inverted"
+# restyle existing captions after changing one word by hand, and split a long word in two:
+... inverted_captions.py "<project> inverted" "<project> v2" --restyle --template METACOGNITION --split METACOGNITION=4
 ```
+
+`--template WORD` takes the style (every adjustment, curve and mask setting) from the first caption reading WORD,
+undoing the long-word shrink that word itself got. `--restyle` keeps the words and timings already on the adjust
+track instead of transcribing again, so hand fixes survive. `--split WORD=N` shows WORD as two captions cut after N
+letters (`META-` / `COGNITION`), time shared by letter count. Verified by writing, 2026-10-19: "1017 inverted v2",
+322 captions all carrying the hand-made look, COGNITION seen in CapCut in the new style.
 
 The source project must have one finished inverted word on an adjust track. That word is the style template (font,
 size, position); every caption is a clone of it. The script renders the main track's audio (all cuts, concatenated),
@@ -45,3 +53,12 @@ The adjust segment (`tracks[type=adjust].segments[]`) has `material_id` = a `pla
 When you split a word in CapCut and retypes it, every copy keeps the same `constant_material_id`; the script does the
 same. A compound clip is not in the saved 1017 (`materials.drafts` is empty, the adjust track sits
 directly over the video), so the script does not make one.
+
+## Colour adjustments on the adjustment layer
+
+Seen 2026-10-19 after the user restyled one word by hand: once a project is saved, CapCut gives every adjust segment
+one `materials.effects` entry per basic adjustment (`type`: brightness, contrast, saturation, shadow, white, black,
+light_sensation; all resource 7501974767453474064, `value` = UI / 50 as in format.md), plus `hsl` entries per colour
+range touched (`hsl_color_type`). A curve per channel sits in the same `color_curves` entry (`luma`, `red`, `green`,
+`blue`). The hand-made look had saturation -0.34, light_sensation -1.0 and the red curve flipped as well as luma.
+`light_sensation` is probably the UI's "Light" slider (not confirmed).

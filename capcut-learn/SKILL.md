@@ -26,8 +26,8 @@ copy the project and make exactly one change, then
 ## 3. Prove it by writing
 
 A fact read from a file is a guess until a project written by script shows it in CapCut. Build a small test with
-`capcut.copy_project()` (never write the user's project), open it in CapCut if computer use is available and look
-at the player, or ask the user to. Quit CapCut before the next write. A failed test is a finding too: note it.
+`capcut.copy_project()` (never write the user's project) and ask the user to open it in CapCut and report what they
+see (use computer use only if they ask). A failed test is a finding too: note it.
 
 ## 4. Write it down
 
