@@ -21,7 +21,7 @@ Builder: `scripts/inverted_captions.py`. **Verified by writing, 2026-10-19:** "1
 undoing the long-word shrink that word itself got. `--restyle` keeps the words and timings already on the adjust
 track instead of transcribing again, so hand fixes survive. `--split WORD=N` shows WORD as two captions cut after N
 letters (`META-` / `COGNITION`), time shared by letter count. Verified by writing, 2026-10-19: "1017 inverted v2",
-322 captions all carrying the hand-made look, COGNITION seen in CapCut in the new style.
+322 captions all carrying the template word's settings, COGNITION seen in CapCut.
 
 The source project must have one finished inverted word on an adjust track. That word is the style template (font,
 size, position); every caption is a clone of it. The script renders the main track's audio (all cuts, concatenated),
@@ -60,5 +60,4 @@ Seen 2026-10-19 after the user restyled one word by hand: once a project is save
 one `materials.effects` entry per basic adjustment (`type`: brightness, contrast, saturation, shadow, white, black,
 light_sensation; all resource 7501974767453474064, `value` = UI / 50 as in format.md), plus `hsl` entries per colour
 range touched (`hsl_color_type`). A curve per channel sits in the same `color_curves` entry (`luma`, `red`, `green`,
-`blue`). The hand-made look had saturation -0.34, light_sensation -1.0 and the red curve flipped as well as luma.
-`light_sensation` is probably the UI's "Light" slider (not confirmed).
+`blue`). The inverted-caption technique itself only flips `luma`; anything else on a template word is that video's look.
