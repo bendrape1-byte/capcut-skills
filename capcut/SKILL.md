@@ -62,7 +62,10 @@ segment and every cloned material). That brings the helper materials CapCut expe
 
 Transcripts: mlx-whisper `mlx-community/whisper-large-v3-turbo` with `word_timestamps=True`. For an already-cut
 timeline, render the main track's audio first (see `timeline_audio()` in `inverted_captions.py`) so word times
-equal timeline times.
+equal timeline times. Whisper invents words in the last ~0.1 s of a clip (many zero-length words: drop them) and
+can garble very short words differently from run to run ("really" / "literally"); flag those spots for the user
+to check by ear instead of guessing. Check captions against the transcript by text (every spoken word on screen
+exactly once), and make sure such a check can fail before trusting a pass.
 
 ## Something not covered here
 

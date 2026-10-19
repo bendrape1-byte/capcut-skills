@@ -106,6 +106,11 @@ segment's `extra_material_refs`:
 Mask resources sit under numeric cache folders (not named by resource_id). Other shapes: `~/.claude/capcut/catalog/common_mask.json`
 (Split, Rectangle, Filmstrip, Pen). Animate with `KFTypeCommonMask*` keyframes.
 
+**Mask position:** `config.centerX/centerY` are in half-canvas units: centerY = UI Y in px / (canvas height / 2),
+positive = up (centerX presumably the same with the width). Read from three hand-moved Text masks on a 1920x1080
+canvas, 2026-10-19 (0.5416 = 292 px, 0.5925 = 320 px, 0.1164 = 63 px); written as 292 / 540 into a project the
+user then finished and exported without complaint.
+
 ## Blend modes
 
 Verified by diff 2026-10-15 ("Screen" on a new B-roll at 5.53 s): a `materials.effects` entry with `type: "mix_mode"`,
@@ -144,3 +149,32 @@ Adjustment layer + flipped luma curve + Text mask, one segment per word: `invert
 - **New project from a template:** copy the folder, then in `draft_meta_info.json` set a new `draft_id`,
   `draft_name`, `draft_fold_path` and `tm_duration` (µs). CapCut lists it without any other registration.
   `draft_cover.jpg` (and `Timelines/*/draft_cover.jpg`) is the thumbnail; any JPEG works.
+
+## Text captions (normal text, not masks)
+
+Seen in hand-made projects and cloned by a working builder, 2026-10-19: a text segment's `material_id` points to a
+`materials.texts` entry whose `content` is a JSON string: `{"text": "...", "styles": [{"range": [0, len], "font":
+{"path": ...}, "size": 15, "fill": {...}}]}`. To reuse a hand-styled caption, clone the segment with all its
+`extra_material_refs`, then change `text` and every style's `range` (re-serialise `content`). Position and size are
+the segment's `clip.transform` / `clip.scale`; in/out animations ("Path Writing", "Fade In") come along in its
+`material_animations` ref.
+
+## Adding a video or image overlay
+
+Overlay tracks are `type: "video"` with `flag: 2` (the main track has `flag: 0`). Built by script and checked in
+CapCut, 2026-10-19: clone an existing overlay segment (for its helper materials), give it a `materials.videos`
+entry with `type` "video" (or "photo"), `path`, `width`, `height`, `duration` (µs) and `has_audio`, set
+`source_timerange` {start 0, duration = slot}, `clip.scale` 1.0 (fitted) and `volume` 0. Use the file's real frame
+count (ffprobe `nb_frames`), not the container duration, which can be a frame long. Copy the file into the
+project folder first (sandbox, see below). A render can later be replaced in place by a file with the same name
+and frame count; the project file needs no change.
+
+## Things CapCut does to a project when it saves it
+
+- **Media inside the project folder** gets stored as `##_draftpath_placeholder_<UUID>_##/Resources/...`; the
+  placeholder means "this project's folder". Substitute the folder before checking whether a path exists.
+  Seen 2026-10-19.
+- **A whole timeline packed into one compound clip** leaves `tracks` with a single video track; the real edit
+  (all tracks) is then in `materials.drafts[].draft`, with more compound clips under `subdraft/`. Seen 2026-10-19.
+- It rewrites the whole `draft_info.json` from memory (it grew from 1.5 to 4.6 MB on one open, adding adjustment
+  entries), which is why scripts must not write while the project is open.
