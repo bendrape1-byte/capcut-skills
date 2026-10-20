@@ -175,7 +175,7 @@ CapCut's home screen lists projects by `tm_draft_modified` (µs since 1970), kep
 `draft_meta_info.json` and in its entry in `<projects>/root_meta_info.json` (`all_draft_store`, newest first). Only
 CapCut's own saves bump it, so a project built by script kept its source's time and sat near the bottom.
 `capcut.save()` now calls `touch()`: time = now in both files, entry moved to the front (with the project's current
-`draft_id`, which was stale in the list). Written 2026-10-21; not yet confirmed in CapCut.
+`draft_id`, which was stale in the list). Verified 2026-10-21: "0921 (1) Wence v1" showed first after a script touch.
 
 ## Things CapCut does to a project when it saves it
 
