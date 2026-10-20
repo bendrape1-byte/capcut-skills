@@ -169,6 +169,12 @@ count (ffprobe `nb_frames`), not the container duration, which can be a frame lo
 project folder first (sandbox, see below). A render can later be replaced in place by a file with the same name
 and frame count; the project file needs no change.
 
+**Reset the crop.** A cloned `materials.videos` entry keeps the crop its template clip had (`crop`: four corners
+in 0..1 of the source, plus `crop_ratio`, `crop_scale`). Seen 2026-10-21: an overlay cloned from a photo the user
+had cropped to a strip showed the new 1080x1920 render as that strip. Set `crop` to the full frame
+(upper_left 0,0 / upper_right 1,0 / lower_left 0,1 / lower_right 1,1), `crop_ratio` "free", `crop_scale` 1.0
+whenever a cloned material gets a new file.
+
 ## Project list order
 
 CapCut's home screen lists projects by `tm_draft_modified` (µs since 1970), kept in the project's
