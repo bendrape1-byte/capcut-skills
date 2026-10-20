@@ -46,9 +46,12 @@ The adjust segment (`tracks[type=adjust].segments[]`) has `material_id` = a `pla
   ```
 - `common_mask` with `resource_type: "text"`, `name: "Text"`, `category: "adjust"`, resource 7439320045261427201.
   The word is `text_config.content`; font in `font_name`/`font_resource_id` (Montserrat in 1017); size is
-  `text_config.scale` (213.3 at `font_size` 40). `config.width/height` stay the same for every word, so they are not
-  measured from the text. The shrink for long words multiplies `scale`, `width` and `height` by the same factor,
-  verified to render smaller.
+  `text_config.scale` (213.3 at `font_size` 40). `config.width/height` are only the mask's box: dragging a corner
+  of a Text mask in CapCut scales the whole word with the width-to-height ratio locked (the user, 2026-10-21). After a
+  hand resize CapCut stores height = scale x 0.00191 and a width that follows the word's length (GC VANK at
+  `font_size` 40, "DayOnes", 2026-10-21: scale 133 -> height 0.254, 296.4 -> 0.565). Script clones that keep the
+  template's box for every word render fine. To resize by script, multiply `scale`, `width` and `height` by the
+  same factor (the shrink for long words does this, verified to render smaller).
 
 When you split a word in CapCut and retypes it, every copy keeps the same `constant_material_id`; the script does the
 same. A compound clip is not in the saved 1017 (`materials.drafts` is empty, the adjust track sits
