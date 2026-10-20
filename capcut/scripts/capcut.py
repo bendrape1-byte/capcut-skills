@@ -6,7 +6,7 @@
     capcut.keyframe(segment, "KFTypeScaleX", [(0, 1.0), (1, 1.5)])
     capcut.save(dst, d)
 """
-import glob, json, os, shutil, subprocess, uuid
+import copy, glob, json, os, shutil, subprocess, time, uuid
 
 ROOT = os.path.expanduser("~/Movies/CapCut/User Data/Projects/com.lveditor.draft")
 FPS = 30
@@ -42,6 +42,34 @@ def save(dst, d):
     for p in sum((glob.glob(f"{dst}/{g}") for g in ("draft_info.json*", "template-2.tmp",
                   "Timelines/*/draft_info.json*", "Timelines/*/template-2.tmp")), []):
         open(p, "w", encoding="utf-8").write(out)
+    touch(dst)
+
+
+def touch(dst):
+    """Put the project first in CapCut's project list, as if it had just been edited there.
+
+    CapCut lists projects by tm_draft_modified (µs), stored in the project's draft_meta_info.json and in its
+    entry in root_meta_info.json; only CapCut's own saves bump it. A copied project keeps its source's time.
+    """
+    now = int(time.time() * 1e6)
+    mp = f"{dst}/draft_meta_info.json"
+    meta = json.load(open(mp, encoding="utf-8"))
+    meta["tm_draft_modified"] = now
+    json.dump(meta, open(mp, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    rp = f"{ROOT}/root_meta_info.json"
+    root = json.load(open(rp, encoding="utf-8"))
+    store = root["all_draft_store"]
+    entry = next((e for e in store if e["draft_fold_path"] == dst), None)
+    if entry:
+        store.remove(entry)
+    else:                                  # not listed yet: clone a neighbour's entry and point it here
+        entry = copy.deepcopy(store[0])
+        entry.update(draft_fold_path=dst, draft_json_file=f"{dst}/draft_info.json", draft_cover=f"{dst}/draft_cover.jpg",
+                     tm_draft_create=meta.get("tm_draft_create", now), tm_draft_removed=0)
+    entry.update(draft_id=meta["draft_id"], draft_name=meta["draft_name"], tm_draft_modified=now,
+                 tm_duration=meta.get("tm_duration", entry.get("tm_duration", 0)))
+    store.insert(0, entry)
+    json.dump(root, open(rp, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 
 
 def keyframe(seg, prop, points, curve="Line"):

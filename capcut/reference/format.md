@@ -169,6 +169,14 @@ count (ffprobe `nb_frames`), not the container duration, which can be a frame lo
 project folder first (sandbox, see below). A render can later be replaced in place by a file with the same name
 and frame count; the project file needs no change.
 
+## Project list order
+
+CapCut's home screen lists projects by `tm_draft_modified` (µs since 1970), kept in the project's
+`draft_meta_info.json` and in its entry in `<projects>/root_meta_info.json` (`all_draft_store`, newest first). Only
+CapCut's own saves bump it, so a project built by script kept its source's time and sat near the bottom.
+`capcut.save()` now calls `touch()`: time = now in both files, entry moved to the front (with the project's current
+`draft_id`, which was stale in the list). Written 2026-10-21; not yet confirmed in CapCut.
+
 ## Things CapCut does to a project when it saves it
 
 - **Media inside the project folder** gets stored as `##_draftpath_placeholder_<UUID>_##/Resources/...`; the
