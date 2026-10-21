@@ -73,6 +73,11 @@ can garble very short words differently from run to run ("really" / "literally")
 to check by ear instead of guessing. Check captions against the transcript by text (every spoken word on screen
 exactly once), and make sure such a check can fail before trusting a pass.
 
+Jump cuts from `silencedetect`: a fixed noise threshold only fits the recording it was tuned on. Speakers often drop
+20-30 dB at the end of a phrase, so on a quieter recording the same threshold cuts word endings (2026-10-21: -38 dB
+turned "the rest of my life" into "the rent" on a clip peaking 8 dB lower; -50 dB, well above its -80 dB room floor,
+kept every word). Transcribe the cut audio and read it before captioning; lower the threshold if endings vanish.
+
 ## Something not covered here
 
 Decode it, do not guess: have the user make a copy of a project, change exactly one thing in the copy, then
