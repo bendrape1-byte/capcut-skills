@@ -41,9 +41,15 @@ Mac only, CapCut desktop 9.x. The project format is not official; every fact in 
 | `scripts/diff.py` | What changed between two projects; how new features get decoded |
 | `scripts/harvest.py` | Builds `~/.claude/capcut/catalog/` from all the user's projects: every effect, transition, animation, mask, font, sticker with its id and a full block to clone. Run once per machine, again when the user has used new resources |
 | `scripts/render_preview.py` | Rough MP4 of a project's main track without CapCut (cuts and framing only), optional Whisper check for clipped words |
+| `scripts/sfx_catalog.py` | Builds `~/.claude/capcut/sfx.md` from sound-effect folders: what each file sounds like (earshot tags), length, loudness, onset and peak time. Runs in earshot's venv, not the capcut one |
 
 Read `reference/format.md` before writing anything to a project. For a resource (effect, transition, font ...)
 look it up in `~/.claude/capcut/catalog/index.md`; if the catalog is missing, run `harvest.py`.
+
+Sound effects: pick by description from `~/.claude/capcut/sfx.md` (run `sfx_catalog.py <folder>` for a folder
+that is not in it yet) and place by the peak, not the file start: a whoosh is loudest mid-file, so start its
+segment `peak` seconds before the cut. earshot lives in `~/claude-code/earshot` (install: its README); its tags
+say what a sound is, not whether it suits the edit.
 
 ## Working pattern
 

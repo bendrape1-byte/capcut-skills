@@ -34,6 +34,11 @@ clone them. The catalog stays on your machine.
 
 You also need `ffmpeg` (`brew install ffmpeg`). To update, run `git pull` followed by `./install.sh`.
 
+Optional, for sound effects: install [earshot](https://github.com/Leonxlnx/earshot) as its README says, then run
+`sfx_catalog.py` on your SFX folders with earshot's Python. It writes `~/.claude/capcut/sfx.md` with each
+file's length, loudness and the time of its loudest moment, plus what it sounds like. Claude then picks a sound
+from a description and lines its peak up with the cut.
+
 ## Ground rules
 
 - Close CapCut before Claude writes a project. CapCut overwrites project files when it saves.
