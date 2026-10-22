@@ -15,6 +15,7 @@ from decoding real projects, and each fact in `capcut/reference/` notes how it w
 | `/capcut-new` | Sets up a preset for a client from a project you styled by hand, then asks about the rest |
 | `/capcut-<client>` | Edits in that client's style, once the preset exists |
 | `/capcut-learn` | Adds something new to the skill: decodes it, tests it in a scratch project, writes it down |
+| `/capcut-clip` | Finds clips in a finished podcast; you trim and approve them in the browser, then each approved clip gets its own CapCut project |
 | `/capcut-clear "<project>"` | Moves the files a finished project used out of `~/Downloads` to the Trash, keeping anything another project still uses |
 
 Presets are private. They live in `~/.claude/skills/capcut-<client>/` and stay out of this repo.
@@ -27,7 +28,7 @@ git clone https://github.com/bendrape1-byte/capcut-skills ~/capcut-skills
 python3 ~/.claude/skills/capcut/scripts/harvest.py
 ```
 
-`install.sh` links the four skills into `~/.claude/skills/` and creates a Python env in `~/.claude/capcut/`
+`install.sh` links the five skills into `~/.claude/skills/` and creates a Python env in `~/.claude/capcut/`
 with mlx-whisper (local transcription, Apple Silicon) and pyphen. `harvest.py` goes through your CapCut
 projects and catalogs every effect, transition, font and animation you've used, with the ids Claude needs to
 clone them. The catalog stays on your machine.
