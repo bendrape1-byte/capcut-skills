@@ -25,7 +25,9 @@ Presets are private: they live only in `~/.claude/skills/`, never in the capcut-
 
 3. **Ask what a project file cannot show.** Keep it to what changes the edit:
    - Who is the audience, what language, what platform (9:16? 16:9?)
-   - Pacing: cut rhythm, zooms, how much B-roll, where it comes from (stock account? their own footage?)
+   - Pacing: cut rhythm, zooms, how much B-roll, where it comes from (stock account? their own footage?). For their
+     own footage: which folder (fixed, not `~/Downloads`); then build the library as in the capcut skill, "Client
+     B-roll". It can wait for a later session, but write down the folder.
    - Captions: casing, censoring, hyphenation of long words
    - Hard rules from the client or brand kit (things never to show or say), and where the brand kit lives
    - What the user decides by hand and Claude must leave out (often: music)
@@ -58,7 +60,7 @@ CapCut project `<name>`: what to copy from it (caption style, grading layer, tra
 - Cuts and zooms: ...
 - Transitions / effects: ...
 - Sound: ... (files in `~/…`)
-- B-roll: ...
+- B-roll: ... (own footage: library in `broll/broll.md`, footage in `~/…`)
 
 ## Rules
 - ... (client and brand-kit rules, each with where it came from and the date)

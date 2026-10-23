@@ -7,8 +7,8 @@ description: Free disk space after a CapCut edit is done by moving the source fi
 
 Deletes the ~/Downloads files a finished CapCut project used. Never touches the project folder,
 never touches files outside ~/Downloads, and keeps any file another project (including CapCut's
-recycle bin) still references. Files go to the macOS Trash, so "Put Back" still works until the user
-empties it.
+recycle bin) still references, and any file in a client's B-roll library (`capcut-<client>/broll/`).
+Files go to the macOS Trash, so "Put Back" still works until the user empties it.
 
 Script: `scripts/clear.py` in this skill (stdlib only, plain `python3`).
 
@@ -23,7 +23,8 @@ Script: `scripts/clear.py` in this skill (stdlib only, plain `python3`).
 
 2. Show the user the result: how many files and how much space will go, plus the files kept because
    other projects use them (and which projects). Ask for a clear yes. Do not skip this, even if
-   they already said "delete" in the request: they need to see the list first.
+   they already said "delete" in the request: they need to see the list first. Files kept because they
+   are in a B-roll library are listed with the client.
 
 3. On yes, run the same command with `--trash`. It also removes folders in Downloads that are
    left completely empty afterwards (a folder with anything still inside stays).

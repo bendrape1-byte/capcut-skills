@@ -58,6 +58,17 @@ refs = downloads_refs(project)
 mine = {p for p in refs if os.path.isfile(p)}
 missing = len(refs) - len(mine)
 
+library = {}  # file -> client whose B-roll library it is in: kept for later edits, whoever used it
+for f in pathlib.Path("~/.claude/skills").expanduser().glob("capcut-*/broll/broll.json"):
+    try:
+        cat = json.loads(f.read_text())
+    except (OSError, ValueError):
+        continue
+    roots, clips = [nfc(r) + "/" for r in cat["roots"]], {nfc(c["path"]) for c in cat["clips"].values()}
+    for p in mine:
+        if p in clips or p.startswith(tuple(roots)):
+            library[p] = f.parent.parent.name[len("capcut-"):]
+
 shared = {}  # file -> other projects using it
 for d in ROOT.iterdir():  # includes .recycle_bin, so trashed-but-restorable projects count too
     if d.is_dir() and d != project:
@@ -65,12 +76,15 @@ for d in ROOT.iterdir():  # includes .recycle_bin, so trashed-but-restorable pro
             shared.setdefault(p, []).append(d.name)
 # ponytail: rescans every project per run (~seconds for ~1000 projects); cache if it gets slow
 
-go = sorted(mine - shared.keys())
+go = sorted(mine - shared.keys() - library.keys())
 total = sum(os.path.getsize(p) for p in go)
 print(f"Project: {name}\n\nWILL DELETE ({len(go)} files, {size(total)}):")
 for p in go: print(f"  {size(os.path.getsize(p)):>8}  {p[len(DL):]}")
 print(f"\nKEPT, used by other projects ({len(shared)}):")
 for p, who in sorted(shared.items()): print(f"  {p[len(DL):]}  <- {', '.join(who[:3])}{' …' if len(who) > 3 else ''}")
+if library:
+    print(f"\nKEPT, in a client's B-roll library ({len(library)}):")
+    for p, client in sorted(library.items()): print(f"  {p[len(DL):]}  <- capcut-{client}")
 if missing: print(f"\n{missing} referenced Downloads file(s) are already gone.")
 
 if trash and go:

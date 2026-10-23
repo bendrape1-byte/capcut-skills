@@ -39,6 +39,12 @@ Optional, for sound effects: install [earshot](https://github.com/Leonxlnx/earsh
 file's length, loudness and the time of its loudest moment, plus what it sounds like. Claude then picks a sound
 from a description and lines its peak up with the cut.
 
+Optional, for a client's own B-roll: keep their footage in a fixed folder (not `~/Downloads`) and run
+`broll_catalog.py scan <client> "<folder>"` with the capcut env's Python. It splits every clip into scenes and saves a
+contact sheet for each. Claude then describes each scene once, asks you for what only you know (who, where, what must
+never be shown) and writes it to `broll.md` in the client's preset. Edits then pick footage by description and use
+the right seconds of the right file. The library stays in the private preset.
+
 ## Ground rules
 
 - Close CapCut before Claude writes a project. CapCut overwrites project files when it saves.

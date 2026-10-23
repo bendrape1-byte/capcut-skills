@@ -42,6 +42,7 @@ Mac only, CapCut desktop 9.x. The project format is not official; every fact in 
 | `scripts/harvest.py` | Builds `~/.claude/capcut/catalog/` from all the user's projects: every effect, transition, animation, mask, font, sticker with its id and a full block to clone. Run once per machine, again when the user has used new resources |
 | `scripts/render_preview.py` | Rough MP4 of a project's main track without CapCut (cuts and framing only), optional Whisper check for clipped words |
 | `scripts/sfx_catalog.py` | Builds `~/.claude/capcut/sfx.md` from sound-effect folders: what each file sounds like (earshot tags), length, loudness, onset and peak time. Runs in earshot's venv, not the capcut one |
+| `scripts/broll_catalog.py` | A client's own footage, scene by scene: cuts, contact sheets, speech, where it was used, plus descriptions and rules written once. Lives in the preset (`capcut-<client>/broll/`) |
 
 Read `reference/format.md` before writing anything to a project. For a resource (effect, transition, font ...)
 look it up in `~/.claude/capcut/catalog/index.md`; if the catalog is missing, run `harvest.py`.
@@ -50,6 +51,37 @@ Sound effects: pick by description from `~/.claude/capcut/sfx.md` (run `sfx_cata
 that is not in it yet) and place by the peak, not the file start: a whoosh is loudest mid-file, so start its
 segment `peak` seconds before the cut. earshot lives in `~/claude-code/earshot` (install: its README); its tags
 say what a sound is, not whether it suits the edit.
+
+## Client B-roll
+
+A client's own footage is usable only once it is described: `IMG_4021.MOV` says nothing. `broll_catalog.py` keeps
+one library per preset in `~/.claude/skills/capcut-<client>/broll/` (private, like the preset). Run it with the capcut
+venv python. The footage stays where it is and must stay there, because projects point at it: a fixed folder, not
+`~/Downloads` (`/capcut-clear` keeps library files anyway). On Google Drive for Desktop, mark the folder "Available
+offline", or the scan downloads every file and CapCut may show the clips as missing.
+
+**Describe** (once per clip, in batches of about ten):
+1. `broll_catalog.py scan <client> "<folder>"`: scenes, contact sheets, speech, earlier uses. Later scans without a
+   folder rescan every folder known so far and only read new files.
+2. `broll_catalog.py todo <client>` lists the scenes without a description and their contact sheets (frames left
+   to right, then the next row, at the times shown). Read each sheet and describe what is visible: subject, action,
+   framing (close, wide, top-down), camera movement as far as the frames show it, light, and flaws (blur, shake,
+   overexposed, a person looking into the lens). Name nobody and no place that the frames do not prove: "a woman
+   behind the counter", not "the founder".
+3. Write the descriptions to a JSON file and merge it with `broll_catalog.py note <client> notes.json`:
+   ```json
+   {"folders": {"~/…/Shoot Munich": {"context": "Store opening Munich, 2026-09", "avoid": ""}},
+    "clips": {"e6f4ba85": {"context": "...", "avoid": "...", "scenes": {"1": "close-up, hands fold a shirt, steady",
+                                                                          "2": {"desc": "...", "avoid": "old logo on the wall"}}}}}
+   ```
+4. Ask the user what only they know, folder by folder (one folder is usually one shoot): what it was, who is in it,
+   what it fits, and what must not be shown (people who left, old branding, internal only). Put it in `context` and
+   `avoid`. Never fill these in from a guess.
+
+**Use:** read or grep `broll.md` (each scene row starts with `<clip>/<scene>`; the `### <clip>` heading above it has
+the file). Skip anything with Avoid or MISSING. Prefer parts no project has Used yet. Place a scene with
+`source_timerange.start` = its in, and a duration that stays before its out (the out is a cut in the source file);
+adding an overlay clip: `reference/format.md`. Name the clip and scene you used when telling the user what to check.
 
 ## Working pattern
 
