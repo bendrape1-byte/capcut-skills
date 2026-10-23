@@ -40,7 +40,7 @@ Mac only, CapCut desktop 9.x. The project format is not official; every fact in 
 | `scripts/inverted_captions.py` | Whole-timeline inverted captions from one template word |
 | `scripts/diff.py` | What changed between two projects; how new features get decoded |
 | `scripts/harvest.py` | Builds `~/.claude/capcut/catalog/` from all the user's projects: every effect, transition, animation, mask, font, sticker with its id and a full block to clone. Run once per machine, again when the user has used new resources |
-| `scripts/render_preview.py` | Rough MP4 of a project's main track without CapCut (cuts and framing only), optional Whisper check for clipped words |
+| `scripts/render_preview.py` | Rough MP4 of a saved project without CapCut: main track plus the video tracks above it (cuts, framing, B-roll timing), the main track's own sound (else the longest audio track), optional Whisper check for clipped words |
 | `scripts/sfx_catalog.py` | Builds `~/.claude/capcut/sfx.md` from sound-effect folders: what each file sounds like (earshot tags), length, loudness, onset and peak time. Runs in earshot's venv, not the capcut one |
 
 Read `reference/format.md` before writing anything to a project. For a resource (effect, transition, font ...)
