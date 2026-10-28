@@ -44,8 +44,9 @@ def main(name, out, transcribe=False):
         if has_file(m):
             w, h = m["width"], m["height"]
             wd, hd, x0, y0 = box(s, m)
-            args += ["-ss", f"{s['source_timerange']['start'] / 1e6:.3f}", "-t", f"{du:.3f}", "-i", path(m)]
-            fc += (f"[{n}:v]crop={W / wd * w:.0f}:{H / hd * h:.0f}:{-x0 / wd * w:.0f}:{-y0 / hd * h:.0f},"
+            still = m.get("type") == "photo"                    # one frame: loop it for the whole piece
+            args += ([] if still else ["-ss", f"{s['source_timerange']['start'] / 1e6:.3f}", "-t", f"{du:.3f}"]) + ["-i", path(m)]
+            fc += (f"[{n}:v]{'loop=-1:1:0,setpts=N/30/TB,' if still else ''}crop={W / wd * w:.0f}:{H / hd * h:.0f}:{-x0 / wd * w:.0f}:{-y0 / hd * h:.0f},"
                    f"scale={w3}:{h3},fps=30,setsar=1,trim=duration={du:.3f},setpts=PTS-STARTPTS[v{k}];")
             n += 1
         else:
