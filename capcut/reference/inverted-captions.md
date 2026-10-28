@@ -64,3 +64,27 @@ one `materials.effects` entry per basic adjustment (`type`: brightness, contrast
 light_sensation; all resource 7501974767453474064, `value` = UI / 50 as in format.md), plus `hsl` entries per colour
 range touched (`hsl_color_type`). A curve per channel sits in the same `color_curves` entry (`luma`, `red`, `green`,
 `blue`). The inverted-caption technique itself only flips `luma`; anything else on a template word is that video's look.
+
+## How the curves combine (CapCut's shader)
+
+Read from the curves shader, `AmazingFeature_curves/xshader/fshader.frag` inside the adjustment resource
+(`Cache/effect/7501974767453474064/<hash>/`): per pixel, the `red`/`green`/`blue` curves run first, each on its own
+channel of the source (C), then the `luma` curve runs on the source's Rec.709 luma (Y = 0.2126 R + 0.7152 G + 0.0722 B)
+and sets the result's luma, keeping C's colour:
+
+```
+final = clamp(C + lutY(Y(src)) - Y(C), 0, 1)
+```
+
+So `luma` is a luminance curve, not a master RGB curve: a luma flip alone turns white into black and black into
+white but keeps hues (a warm wall goes dark warm, not blue). The channel curves decide the hue of the letters, the
+luma curve only their brightness. To give inverted captions a colour, shape the R/G/B curves for
+the hue and the luma curve for the brightness: luma (0, 0.78)-(1, 0.08), red (0, 0.85)-(1, 0.97), green (0, 0.52)-
+(1, 0.81), blue (0, 0)-(1, 0.81), all straight lines, gives gold letters over dark areas and dark rust over light ones.
+Saturation and the other basic adjustments are separate features (not decoded); a look made of curves alone follows
+the formula exactly.
+
+Verified 2026-10-28: the formula reproduced the hue of a hand-made inverted look in an exported video (median hue
+error 4 degrees, exported frame against its raw footage, on the pixels inside the letters; the rest of the error was
+that look's saturation and light adjustments). A script-built project with the gold/rust curves above was opened in
+CapCut and kept as it was (colour seen, not measured).
