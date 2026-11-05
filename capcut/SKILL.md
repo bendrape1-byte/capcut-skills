@@ -36,12 +36,14 @@ Mac only, CapCut desktop 9.x. The project format is not official; every fact in 
 |---|---|
 | `reference/format.md` | The project format: tracks, segments, materials, keyframes, easing, speed, masks, blend modes, helper materials, sandbox and other gotchas |
 | `reference/inverted-captions.md` | Single-word captions that invert the picture behind them (adjustment layer + flipped luma curve + Text mask) |
+| `reference/cutout-background.md` | Background removal by script: a picture between a person and their background (copy of the clip on top, cut out), the `matting` fields and CapCut's mask cache |
 | `scripts/capcut.py` | Helpers: `copy_project`, `load`, `save`, `keyframe`, `us` (seconds -> frame-aligned µs), `new_id` |
 | `scripts/inverted_captions.py` | Whole-timeline inverted captions from one template word |
 | `scripts/diff.py` | What changed between two projects; how new features get decoded |
 | `scripts/harvest.py` | Builds `~/.claude/capcut/catalog/` from all the user's projects: every effect, transition, animation, mask, font, sticker with its id and a full block to clone. Run once per machine, again when the user has used new resources |
 | `scripts/render_preview.py` | Rough MP4 of a saved project without CapCut: main track plus the video tracks above it (cuts, framing, B-roll timing), the main track's own sound (else the longest audio track), optional Whisper check for clipped words |
 | `scripts/sfx_catalog.py` | Builds `~/.claude/capcut/sfx.md` from sound-effect folders: what each file sounds like (earshot tags), length, loudness, onset and peak time. Runs in earshot's venv, not the capcut one |
+| `scripts/cutout.py`, `scripts/fgmask.swift` | Background removal: link the masks CapCut computed, or write own masks (Apple Vision) in CapCut's format; check every cut-out clip |
 
 Read `reference/format.md` before writing anything to a project. For a resource (effect, transition, font ...)
 look it up in `~/.claude/capcut/catalog/index.md`; if the catalog is missing, run `harvest.py`.
