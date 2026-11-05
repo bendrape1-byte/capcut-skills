@@ -175,6 +175,15 @@ had cropped to a strip showed the new 1080x1920 render as that strip. Set `crop`
 (upper_left 0,0 / upper_right 1,0 / lower_left 0,1 / lower_right 1,1), `crop_ratio` "free", `crop_scale` 1.0
 whenever a cloned material gets a new file.
 
+**Clear the AI edit.** A cloned `materials.videos` entry also keeps any CapCut AI edit its template clip had:
+`video_algorithm.algorithms` (e.g. `InPaintingEraseGamePlay`, CapCut's "Remove the text") and `video_algorithm.path`,
+the result video in the project's `aigc_material/`. CapCut plays that result instead of the material's own file.
+Seen 2026-11-04: a 5 s render cloned from an overlay the user had run "Remove the text" on showed that overlay's
+0.9 s result and then its last frame. The path, CapCut's import of the new file and `render_preview.py` were all
+correct, so only CapCut showed it. Whenever a cloned material gets a new file, copy `video_algorithm` from a material
+whose `algorithms` is empty and `path` is "" (or clone from such a clip). A shared `unique_id` is not a problem:
+inserts sharing the main clip's played in several finished projects.
+
 ## Project list order
 
 CapCut's home screen lists projects by `tm_draft_modified` (µs since 1970), kept in the project's
