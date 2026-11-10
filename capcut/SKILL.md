@@ -30,6 +30,20 @@ Mac only, CapCut desktop 9.x. The project format is not official; every fact in 
    with computer use unless the user asks for it.
 5. When a preset is in use, client choices come from the preset; CapCut mechanics come from here.
 
+## Faster by hand
+
+These take the user seconds in CapCut and take a script minutes to hours (measured 2026-11-10 over 43 sessions).
+When a request is one of them, say so before starting: name the hand route and what the script cost last time.
+Do it by script only if the user then asks for it anyway.
+
+| Request | By hand in CapCut | By script, measured |
+|---|---|---|
+| Cut the subject out of a clip (text or a picture behind a person) | Duplicate the clip onto the track above, mute the copy, Remove background (auto removal): ~10 s a clip | 22-52 min a video, and two of four videos were unfinished the next morning (2026-11-09). CapCut computes its mask only while the project is open and does not link it, so `cutout.py` writes Apple Vision masks frame by frame. CapCut's own mask is also the more accurate one. If asked anyway: `reference/cutout-background.md` |
+| Export | The Export button | Never worked: 3 attempts, 0 exports (2026-10-29, 11-02, 11-09). CapCut has no command-line export, and clicking it with computer use needs a permission that came back declined |
+| A tweak to one clip or a few, when that is the whole request: move, swap, replace, resize, retime, reword one caption | Drag it, or Replace: seconds | 2-7 min each, plus the user quitting and reopening CapCut, because every scripted change is a new project version that is built and checked. By script when it rides along with a rebuild that happens anyway, or repeats across many clips |
+
+Add a row only with a measurement: what was asked, how long the script took, how long it takes by hand.
+
 ## Files
 
 | File | What |
