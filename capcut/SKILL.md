@@ -17,6 +17,8 @@ Mac only, CapCut desktop 9.x. The project format is not official; every fact in 
 - CapCut's resource cache: `~/Library/Containers/com.lemon.lvoverseas/Data/Movies/CapCut/User Data/Cache/effect/`
 - Python with mlx-whisper and pyphen: `~/.claude/capcut/.venv/bin/python` (made by `install.sh`)
 - Per-user data, never committed: `~/.claude/capcut/` (catalog of the user's resources, venv)
+- Sending a finished export to the user's phone: `~/.claude/capcut/phone.md`, when it exists, says how on this
+  machine. Only when the user asks for it.
 
 ## Rules
 
