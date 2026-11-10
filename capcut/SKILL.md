@@ -39,7 +39,7 @@ Do it by script only if the user then asks for it anyway.
 | Request | By hand in CapCut | By script, measured |
 |---|---|---|
 | Cut the subject out of a clip (text or a picture behind a person) | Duplicate the clip onto the track above, mute the copy, Remove background (auto removal): ~10 s a clip | 22-52 min a video, and two of four videos were unfinished the next morning (2026-11-09). CapCut computes its mask only while the project is open and does not link it, so `cutout.py` writes Apple Vision masks frame by frame. CapCut's own mask is also the more accurate one. If asked anyway: `reference/cutout-background.md` |
-| Export | The Export button | Never worked: 3 attempts, 0 exports (2026-10-29, 11-02, 11-09). CapCut has no command-line export, and clicking it with computer use needs a permission that came back declined |
+| Export, while the user is at the Mac | The Export button | `export_app.py` takes the mouse and CapCut for about a minute (47 s for a 29 s clip, 2026-11-10). Use it when the user is away or asks for it. Never computer use for this: its approvals can only be clicked at the Mac, 3 attempts and 0 exports while the user was away (`reference/export.md`) |
 | A tweak to one clip or a few, when that is the whole request: move, swap, replace, resize, retime, reword one caption | Drag it, or Replace: seconds | 2-7 min each, plus the user quitting and reopening CapCut, because every scripted change is a new project version that is built and checked. By script when it rides along with a rebuild that happens anyway, or repeats across many clips |
 
 Add a row only with a measurement: what was asked, how long the script took, how long it takes by hand.
@@ -51,6 +51,8 @@ Add a row only with a measurement: what was asked, how long the script took, how
 | `reference/format.md` | The project format: tracks, segments, materials, keyframes, easing, speed, masks, blend modes, helper materials, sandbox and other gotchas |
 | `reference/inverted-captions.md` | Single-word captions that invert the picture behind them (adjustment layer + flipped luma curve + Text mask) |
 | `reference/cutout-background.md` | Background removal by script: a picture between a person and their background (copy of the clip on top, cut out), the `matting` fields and CapCut's mask cache |
+| `reference/export.md` | Export through CapCut itself with nobody at the Mac: what CapCut exposes to UI scripting, what its Export dialog does, limits |
+| `scripts/export_app.py`, `scripts/ui.swift` | `export_app.py "Project" [--quit]`: opens the project from the home page, exports with CapCut's own dialog, checks the file's length, closes; `ui.swift` lists CapCut's named controls and clicks a point |
 | `scripts/capcut.py` | Helpers: `copy_project`, `load`, `save`, `keyframe`, `us` (seconds -> frame-aligned µs), `new_id` |
 | `scripts/inverted_captions.py` | Whole-timeline inverted captions from one template word |
 | `scripts/diff.py` | What changed between two projects; how new features get decoded |
