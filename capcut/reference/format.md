@@ -111,6 +111,46 @@ positive = up (centerX presumably the same with the width). Read from three hand
 canvas, 2026-10-19 (0.5416 = 292 px, 0.5925 = 320 px, 0.1164 = 63 px); written as 292 / 540 into a project the
 user then finished and exported without complaint.
 
+### An effect on a clip, limited by a mask
+
+Read by diff 2026-11-15 from a hand-made project (Blur on a clip, Rectangle mask on the effect, inverted, so
+everything but one region of the picture is blurred). Written by script the same day into three projects (the
+effect cloned with fresh ids, mask config changed); file checks only, not yet confirmed by a look in CapCut.
+
+An effect applied to a clip is a `materials.video_effects` entry referenced from the segment's
+`extra_material_refs` (`apply_target_type: 0`, `render_index: 11000`, `time_range: null`). Blur:
+`effect_id` = `resource_id` = `7399464929830423813`, strength in
+`adjust_params: [{"name": "effects_adjust_blur", "value": 0.5, "default_value": 0.5}]`.
+
+The mask sits inside the effect, not in `common_mask`: `enable_mask: true` and
+```json
+"effect_mask": [{"id": "<own id>", "type": "video_effect", "category": "effect", "name": "Rectangle",
+  "resource_type": "rectangle", "resource_id": "7374021450748924432", "path": ".../Cache/effect/1036120016/<hash>",
+  "config": {"width": 0.1455, "height": 0.1270, "centerX": 0.0054, "centerY": 0.7395, "rotation": 0.0,
+             "feather": 0.12, "expansion": 0.0, "roundCorner": 0.0, "invert": true, "aspectRatio": 1.0}}]
+```
+(plus an empty `text_config`). `invert: true` = the effect acts everywhere except inside the shape. When cloning,
+give the effect and its `effect_mask[0]` new ids.
+
+**Units are fractions of the clip, not of the canvas:** `width`/`height` = share of the clip's own width/height,
+`centerX`/`centerY` = -1..1 from the clip's centre to its edge, y up. The mask travels with the clip, so
+`clip.scale` and `clip.transform` do not enter. Two hand-placed masks on a 1512x982 clip in a 1080x1920 canvas,
+each on a region whose position was measured in the source frame: region 215x121 px centred at (759.5, 126.5) read
+0.1455 x 0.1270 at (0.0054, 0.7395) = 220x125 px at (760, 128); a region centred at (545, 246.5) read
+(-0.2795, 0.4985) = (545, 246). In half-canvas units both would lie outside the clip. The half-canvas note above
+was measured on a layer that fills the canvas, where both rules give the same numbers; a `common_mask` on a
+smaller clip has not been measured.
+
+Some effects in that project held two `effect_mask` entries (a default 0.32 x 0.5 rectangle at the centre, not
+inverted, beside the placed one). How several masks combine is not decoded.
+
+**Putting a point of the clip at the canvas centre** (to frame the masked region): with `k` = the fit factor
+(canvas_w / clip_w for a clip fitted to the width) and (cx, cy) in source px,
+`transform.x = -(cx - W/2) * k * scale / (canvas_w / 2)`, `transform.y = (cy - H/2) * k * scale / (canvas_h / 2)`.
+The video still covers the canvas while `|x px| <= W*k*scale/2 - canvas_w/2` (same with heights for y). A
+hand-framed segment matched this within 20 px (x) and 52 px (y); a second one, whose region lies near the clip's
+top edge, sat 6 px inside that cover limit.
+
 ## Blend modes
 
 Verified by diff 2026-10-15 ("Screen" on a new B-roll at 5.53 s): a `materials.effects` entry with `type: "mix_mode"`,
