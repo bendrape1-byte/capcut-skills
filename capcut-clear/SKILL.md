@@ -1,11 +1,12 @@
 ---
 name: capcut-clear
-description: Free disk space after a CapCut edit is done by moving the source files that one project used out of ~/Downloads into the Trash. The project itself stays untouched, and files that any other project still uses are kept. Use when the user runs /capcut-clear "<project name>", or says an edit is finished and they want its downloads/footage/raw clips cleaned up, wiped, or deleted to save storage.
+description: Free disk space after a CapCut edit is done by moving the source files on one project's timeline out of ~/Downloads into the Trash. The project itself stays untouched, and files that any other project still uses are kept. Use when the user runs /capcut-clear "<project name>", or says an edit is finished and they want its downloads/footage/raw clips cleaned up, wiped, or deleted to save storage.
 ---
 
 # capcut-clear
 
-Deletes the ~/Downloads files a finished CapCut project used. Never touches the project folder,
+Deletes the ~/Downloads files on a finished CapCut project's timeline (compound clips included).
+Files that were only imported into the media pool and never placed stay. Never touches the project folder,
 never touches files outside ~/Downloads, and keeps any file another project (including CapCut's
 recycle bin) still references. Files go to the macOS Trash, so "Put Back" still works until the user
 empties it.
