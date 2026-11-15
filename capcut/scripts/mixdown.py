@@ -16,6 +16,11 @@ MUSIC_MIN = 15e6   # µs
 
 
 def render(pieces, total, out):
+    # CapCut stores a compound clip's sound (Resources/combination/*_audio.m4a) obfuscated: ffmpeg cannot open it
+    bad = {p for p, _ in pieces if subprocess.run(["ffprobe", "-v", "error", p], capture_output=True).returncode}
+    for p in sorted(bad):
+        print(f"skipped, not readable (CapCut-encoded?): {p}", file=sys.stderr)
+    pieces = [(p, s) for p, s in pieces if p not in bad]
     files = sorted({p for p, _ in pieces})
     fc = ";".join(f"[{files.index(p)}:a]atrim={src['start'] / 1e6}:{(src['start'] + src['duration']) / 1e6},asetpts=PTS-STARTPTS,"
                   f"{'atempo=%s,' % s['speed'] if s.get('speed', 1) != 1 else ''}volume={s.get('volume', 1)},"

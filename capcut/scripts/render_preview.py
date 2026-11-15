@@ -82,6 +82,10 @@ def main(name, out, transcribe=False, captions=False, mix=False):
     if captions:                                                # one drawtext per text segment, fonts copied to plain paths
         tmp, fonts, dt = tempfile.mkdtemp(), {}, []
         texts = {m["id"]: m for m in d["materials"].get("texts", [])}
+        for m in d["materials"].get("text_templates", []):     # a caption template points to its text material
+            r = next((r["text_material_id"] for r in m.get("text_info_resources", []) if r.get("text_material_id") in texts), None)
+            if r:
+                texts[m["id"]] = texts[r]
         for s in (s for t in d["tracks"] if t["type"] == "text" for s in t["segments"]):
             c = json.loads(texts[s["material_id"]]["content"])
             st = c["styles"][0]

@@ -66,6 +66,7 @@ Add a row only with a measurement: what was asked, how long the script took, how
 | `scripts/cutout.py`, `scripts/fgmask.swift` | Background removal: link the masks CapCut computed, or write own masks (Apple Vision) in CapCut's format; check every cut-out clip |
 | `scripts/faces.py` | Face box per main-track piece (Apple Vision, `faces.swift`) and the clip scale/position that puts the face at a set size and height; punch-ins are a bigger size |
 | `scripts/proof_card.py`, `scripts/article_shot.js` | Proof-card PNGs (highlighter in 4 steps) from an article screenshot; the screenshot itself with phrase positions (headless Chrome) |
+| `scripts/comet_shot.py` | A Perplexity Comet answer (dark mode) as a Shottr screenshot with its yellow highlighter, rendered from a few lines of text: proof screenshots without the user's computer (`reference/proof-cards.md`, last section) |
 | `scripts/sfx_catalog.py` | Builds `~/.claude/capcut/sfx.md` from sound-effect folders: what each file sounds like (earshot tags), length, loudness, onset and peak time. Runs in earshot's venv, not the capcut one |
 
 Read `reference/format.md` before writing anything to a project. For a resource (effect, transition, font ...)
