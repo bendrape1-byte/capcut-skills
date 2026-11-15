@@ -1,0 +1,49 @@
+# Proof cards
+
+A pop-up of the real article behind a claim in the video ("over 200,000 ... every year"): the outlet's header, the
+headline and the sentence with the number, cropped from a screenshot of the live page, with a highlighter sweeping
+over the number. Built 2026-10-30 for one video (three cards): checked in the file and in `render_preview.py`, not
+yet seen in CapCut.
+
+## 1. Source
+
+Search for the claim and open the article that states it. Prefer the outlet that did the reporting over a site
+quoting it. Read the sentence: when the article says something narrower or older than the speaker (other group,
+other year, other number), use it anyway only if it still backs the claim, and tell the user what differs.
+Nothing on a card is retyped or invented; every part is a crop of the page as captured. Keep the URL.
+
+## 2. Capture
+
+```bash
+node scripts/article_shot.js "<url>" shot.png '{"w": 720, "full": true, "phrases": ["200,000"], "sels": ["h1"]}'
+```
+
+Headless Chrome at 720 CSS px wide (a phone-width column, short lines that crop well), PNG at 2x. It prints each
+phrase's boxes (one per text line, CSS px: double them for the PNG) and the fixed/sticky elements; hide cookie banners
+and pop-ups with `"css": "<selector> {display: none !important}"` and capture again. Needs Google Chrome and
+playwright-core (`npm i -g playwright-core`, then `NODE_PATH=$(npm root -g)`, or `PLAYWRIGHT_CORE=<its folder>`).
+
+## 3. Card
+
+```bash
+python3 scripts/proof_card.py shot.png card --part <outlet header> --part <headline> --part <sentence> --mark <phrase>
+```
+
+Boxes are `x0,y0,x1,y1` in PNG pixels: the header crop (logo or outlet name), the headline, the paragraph holding the
+phrase, and the phrase box (from step 2, doubled, a few px of padding). Writes `card_0.png` .. `card_3.png`
+(highlight none, 1/3, 2/3, full) and `card.json` (`w`, `h` of the PNG; `card_w`, `card_h` of the white card inside).
+Look at `card_3.png` before using it: the highlight must sit exactly on the phrase.
+
+## 4. Place
+
+Four photo overlays back to back on one overlay track (format.md: Adding a video or image overlay; copy the PNGs
+into the project folder, reset the crop):
+
+- `card_0` from the card's in-point to the sweep, `card_1` .. `card_3` three frames each, `card_3` until the out-point.
+  Compute the sweep bounds in whole frames (format.md: Short pieces in a row).
+- Size: `fit = min(W / w, H / h)`, `S = card width in px / (card_w x fit)`; top edge at `top` (fraction of the height):
+  `transform.y = 1 - 2 x top - card_h x fit x S / H`. One build used 1000 px wide on 1080x1920, top at 3.5 %, clear
+  of the face.
+- Pop in on `card_0`: `KFTypeScaleX` 0.72 S -> 1.04 S at 0.133 s -> S at 0.233 s, `KFTypeAlpha` 0 -> 1 over 0.1 s.
+  Out on `card_3`: ScaleX S -> 0.9 S and Alpha 1 -> 0 over its last 0.1 s.
+- A camera shutter or click about 0.25 s before the card, placed by its peak (SKILL.md: Sound effects).

@@ -6,7 +6,7 @@
     capcut.keyframe(segment, "KFTypeScaleX", [(0, 1.0), (1, 1.5)])
     capcut.save(dst, d)
 """
-import copy, glob, json, os, shutil, subprocess, time, uuid
+import copy, glob, json, os, shutil, struct, subprocess, time, uuid
 
 ROOT = os.path.expanduser("~/Movies/CapCut/User Data/Projects/com.lveditor.draft")
 FPS = 30
@@ -70,6 +70,17 @@ def touch(dst):
                  tm_duration=meta.get("tm_duration", entry.get("tm_duration", 0)))
     store.insert(0, entry)
     json.dump(root, open(rp, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+
+
+def typo_height(font):
+    """(OS/2 sTypoAscender - sTypoDescender) / unitsPerEm of a .ttf/.otf (first font of a .ttc). CapCut sizes text
+    by it: em px = 0.00573 x canvas width x size x clip.scale / typo_height (format.md: Text captions)."""
+    b = open(font, "rb").read()
+    o = struct.unpack(">I", b[12:16])[0] if b[:4] == b"ttcf" else 0
+    n = struct.unpack(">H", b[o + 4:o + 6])[0]
+    tab = {b[o + 12 + 16 * i:o + 16 + 16 * i]: struct.unpack(">I", b[o + 20 + 16 * i:o + 24 + 16 * i])[0] for i in range(n)}
+    asc, desc = struct.unpack(">hh", b[tab[b"OS/2"] + 68:tab[b"OS/2"] + 72])
+    return (asc - desc) / struct.unpack(">H", b[tab[b"head"] + 18:tab[b"head"] + 20])[0]
 
 
 def keyframe(seg, prop, points, curve="Line"):

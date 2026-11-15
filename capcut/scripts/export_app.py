@@ -70,6 +70,12 @@ def main(name, quit=False):
     click(x, y - 80)                            # the thumbnail above the title
     wait(EDITOR, timeout=180)
     time.sleep(3)                               # the timeline is still loading when the window appears
+    if "Link media" in ui():                    # a file of the media bin is gone: the dialog blocks File > Export
+        subprocess.run(["osascript", "-e", 'tell application "CapCut" to activate'], check=True)
+        time.sleep(0.6)
+        subprocess.run(["osascript", "-e", 'tell application "System Events" to key code 53'], check=True)   # Escape
+        time.sleep(1)
+        print("closed CapCut's Link media dialog: check the export for missing pictures or sound", file=sys.stderr)
     subprocess.run(["osascript", "-e", 'tell application "System Events" to tell process "CapCut" to click '
                     'menu item "Export" of menu "File" of menu bar 1'], check=True, capture_output=True)
     _, els = wait(EXPORT, timeout=60)

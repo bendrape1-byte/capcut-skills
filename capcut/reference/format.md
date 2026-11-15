@@ -138,6 +138,10 @@ Adjustment layer + flipped luma curve + Text mask, one segment per word: `invert
 - **Sandbox:** CapCut can read `~/Movies`, but shows "file not accessible" for files in folders it was never shown.
   Copy every inserted file into the project folder (e.g. `<project>/Resources/inserts/`) and point `path` there.
 - **Clips shorter than 3 frames are dropped** by CapCut (video, audio and text segments alike).
+- **Short pieces in a row: compute their bounds in whole frames.** `us(t)`, `us(t + 0.1)`, ... each round on their
+  own (Python rounds a half to even, and float error decides what counts as a half), so 3-frame steps from 1.35 s
+  came out 4, 2, 4 frames and the 2-frame piece would vanish. Seen 2026-10-30 in a file check; fixed with
+  `f = round(t * 30)` and bounds `f, f + 3, f + 6`.
 - **Scale 1.0 = fitted into the canvas.** To fill a width/height: `fit = min(canvas_w / w, canvas_h / h)`, then
   `scale = max(canvas_w / (w * fit), area_h / (h * fit))`.
 - **Non-square pixels:** some stock clips are stored 1920x1080 but shown wider (`sample_aspect_ratio` in ffprobe).
@@ -159,13 +163,35 @@ Seen in hand-made projects and cloned by a working builder, 2026-10-19: a text s
 the segment's `clip.transform` / `clip.scale`; in/out animations ("Path Writing", "Fade In") come along in its
 `material_animations` ref.
 
+**Size and line wrap.** CapCut sizes text by the font's typo line height:
+**em px = 0.00573 x canvas width x `size` x `clip.scale` / typo height**, typo height = (OS/2 `sTypoAscender` -
+`sTypoDescender`) / `unitsPerEm` (`capcut.typo_height(font)`), and the text material's `letter_spacing` adds
+`letter_spacing` x em per gap between characters. Measured 2026-10-30 in 6 exports: 7 fonts (Montserrat Bold and
+Light, Object Black, Europa Grotesk, Helvetica Neue Bold, Cinderblox, Bradley Hand), 1080x1920 and 1920x1080
+canvases, 22 caption widths all within 3 % (5 more thrown out after looking: background in the caption colour, or a
+second caption overlapping). One factor for all fonts was off by up to 25 %; scaling with the canvas height instead
+of the width was 1.79x off on 16:9.
+
+Every text material has `line_max_width` 0.82 (all 11922 in a scan of 228 projects): a line wraps once it is wider
+than about 0.82 x canvas width at `clip.scale` 1. In one export a phrase at 88 % of that stayed on one line and one
+at 98 % wrapped, so keep lines under ~90 %. Check a caption before writing it, with the font from `styles[].font.path`:
+
+```python
+from PIL import ImageFont
+em = 0.00573 * 1080 * size / capcut.typo_height(font_path)        # px at clip.scale 1 on a 1080-wide canvas
+w = em * (ImageFont.truetype(font_path, 100).getlength(text) / 100 + letter_spacing * (len(text) - 1))
+assert w < 0.9 * 0.82 * 1080, f"would wrap: {text}"
+```
+
 ## Adding a video or image overlay
 
 Overlay tracks are `type: "video"` with `flag: 2` (the main track has `flag: 0`). Built by script and checked in
 CapCut, 2026-10-19: clone an existing overlay segment (for its helper materials), give it a `materials.videos`
 entry with `type` "video" (or "photo"), `path`, `width`, `height`, `duration` (µs) and `has_audio`, set
 `source_timerange` {start 0, duration = slot}, `clip.scale` 1.0 (fitted) and `volume` 0. Use the file's real frame
-count (ffprobe `nb_frames`), not the container duration, which can be a frame long. Copy the file into the
+count (ffprobe `nb_frames`), not the container duration, which can be a frame long. Exception: variable-frame-rate
+phone clips. 2026-11-02, an iPhone clip tagged 60 fps had 323 frames in 5.205 s, so `nb_frames` / 60 ran 5 frames past
+its end. For those, take the container duration and floor it to whole frames. Copy the file into the
 project folder first (sandbox, see below). A render can later be replaced in place by a file with the same name
 and frame count; the project file needs no change.
 
@@ -183,6 +209,33 @@ Seen 2026-11-04: a 5 s render cloned from an overlay the user had run "Remove th
 correct, so only CapCut showed it. Whenever a cloned material gets a new file, copy `video_algorithm` from a material
 whose `algorithms` is empty and `path` is "" (or clone from such a clip). A shared `unique_id` is not a problem:
 inserts sharing the main clip's played in several finished projects.
+
+## Separated sound
+
+Read 2026-10-30 from a hand-cut project (17 clips with separated sound) and a scan of 228 projects (1272 such
+clips). Separating a clip's sound in CapCut sets `has_sound_separated: true` on its `materials.videos` entry and
+leaves the segment's `volume` alone (1.0 in 1136 of them). The sound becomes an audio segment on its own track,
+pointing to a `materials.audios` entry with `type: "video_original_sound"`, the same `path`, and `video_id` = the
+video material's `id`. CapCut then plays only that audio segment: in the hand-cut project the clips were still at
+volume 1.0 while the sound had been moved 0.3-0.4 s for sync, which would echo if both played.
+
+- Anything that renders sound from the media files (previews, mixdowns, timeline audio for Whisper) must skip a
+  clip's own sound when `has_sound_separated` is set. `render_preview.py` and `mixdown.py` do.
+- **A material cloned from a sound-separated clip stays silent** unless `extra_type_option` is reset. The video
+  material of a separated clip has `extra_type_option` 1 (132 of the 156 video materials with 1 in a scan of all
+  projects, 2026-11-11, are separated; unseparated clips have 0). Seen 2026-11-11: three intro clips cloned from such
+  a template clip, `has_sound_separated` set to false, `volume` 3.66, played no sound in CapCut. Whether setting
+  `extra_type_option` to 0 alone brings the sound back is untested; what is proven is the sound as its own audio
+  segment (a WAV of the clip's audio on an audio track). `mixdown.py` and `render_preview.py` do not know this
+  field and render such a clip's sound as if it played.
+- Splitting such a clip by cloning gives the clone a new video material id, which no `video_id` points to. The flag
+  comes along in the copy, but whether CapCut goes by the flag or by `video_id` is untested, so also set the clone's
+  `volume` to 0 (done in a build 2026-10-30, not yet checked in CapCut).
+- The type alone does not mark the speaker: sound effects cut from a video file are `video_original_sound` too
+  (29 whooshes in a script-built project, their `video_id` pointing to no clip in it). The speaker's sound is the
+  one whose file is also on a video track.
+- Other audio material types in the scan: `extract_music` (1708, sound pulled from a media file), `music` (149),
+  `record` (1, a voice-over).
 
 ## Project list order
 

@@ -37,6 +37,14 @@ CapCut's home page to the finished file in 47 s; from a closed CapCut to the fil
   home page.
 - From the home page CapCut quits without asking.
 
+## The Link media dialog
+Opening a project CapCut thinks has a missing file puts a "Link media" dialog (an `AXDialog` window of that title,
+its contents not in accessibility) over the editor; File > Export then does nothing. Seen 2026-11-11 on a project
+whose timeline was complete: every path in `draft_info.json` existed and the export showed every clip, so the
+missing file was one that is only in the media bin (`draft_meta_info.json`, `draft_materials`). Escape closes the
+dialog and the export runs. `export_app.py` does that and says so; look at the exported file afterwards, a clip that
+really is missing would show in it.
+
 ## Limits
 - The Mac has to be awake and unlocked. The script moves the real mouse and brings CapCut to the front.
 - It refuses to start when an export dialog or finished panel is already open.

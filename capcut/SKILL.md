@@ -8,6 +8,7 @@ description: Edit CapCut (desktop, macOS) projects by script - cuts, captions, k
 Everything here is client-neutral CapCut knowledge. Client styles (template project, fonts, caption look, sound,
 rules) are **presets**: separate skills named `capcut-<client>` in `~/.claude/skills/`, made with `/capcut-new`.
 New CapCut knowledge goes in here with `/capcut-learn`. `/capcut-clear` frees disk space after an edit.
+`/anatomy-broll` renders realistic anatomy B-roll (Blender) to drop in as an overlay.
 
 Mac only, CapCut desktop 9.x. The project format is not official; every fact in `reference/` says how it was verified.
 
@@ -52,16 +53,20 @@ Add a row only with a measurement: what was asked, how long the script took, how
 |---|---|
 | `reference/format.md` | The project format: tracks, segments, materials, keyframes, easing, speed, masks, blend modes, helper materials, sandbox and other gotchas |
 | `reference/inverted-captions.md` | Single-word captions that invert the picture behind them (adjustment layer + flipped luma curve + Text mask) |
+| `reference/proof-cards.md` | Pop-ups of the real article behind a claim: source, capture, card, placement and keyframes |
 | `reference/cutout-background.md` | Background removal by script: a picture between a person and their background (copy of the clip on top, cut out), the `matting` fields and CapCut's mask cache |
 | `reference/export.md` | Export through CapCut itself with nobody at the Mac: what CapCut exposes to UI scripting, what its Export dialog does, limits |
 | `scripts/export_app.py`, `scripts/ui.swift` | `export_app.py "Project" [--quit]`: opens the project from the home page, exports with CapCut's own dialog, checks the file's length, closes; `ui.swift` lists CapCut's named controls and clicks a point |
-| `scripts/capcut.py` | Helpers: `copy_project`, `load`, `save`, `keyframe`, `us` (seconds -> frame-aligned µs), `new_id` |
+| `scripts/capcut.py` | Helpers: `copy_project`, `load`, `save`, `keyframe`, `us` (seconds -> frame-aligned µs), `new_id`, `typo_height` (a font's line height: caption size and wrap, format.md) |
 | `scripts/inverted_captions.py` | Whole-timeline inverted captions from one template word |
 | `scripts/diff.py` | What changed between two projects; how new features get decoded |
 | `scripts/harvest.py` | Builds `~/.claude/capcut/catalog/` from all the user's projects: every effect, transition, animation, mask, font, sticker with its id and a full block to clone. Run once per machine, again when the user has used new resources |
-| `scripts/render_preview.py` | Rough MP4 of a saved project without CapCut: main track plus the video tracks above it (cuts, framing, B-roll timing), the main track's own sound (else the longest audio track), optional Whisper check for clipped words |
-| `scripts/sfx_catalog.py` | Builds `~/.claude/capcut/sfx.md` from sound-effect folders: what each file sounds like (earshot tags), length, loudness, onset and peak time. Runs in earshot's venv, not the capcut one |
+| `scripts/render_preview.py` | Rough MP4 of a saved project without CapCut: main track plus the video tracks above it (cuts, framing, B-roll timing), the voice as CapCut plays it, optional Whisper check for clipped words; `--captions` draws the text tracks with their fonts, `--mix` plays every sound |
+| `scripts/mixdown.py` | Every sound in the project as CapCut plays it: voice / sfx / music stems and the mix, plus each sound effect's loudness against the voice |
 | `scripts/cutout.py`, `scripts/fgmask.swift` | Background removal: link the masks CapCut computed, or write own masks (Apple Vision) in CapCut's format; check every cut-out clip |
+| `scripts/faces.py` | Face box per main-track piece (Apple Vision, `faces.swift`) and the clip scale/position that puts the face at a set size and height; punch-ins are a bigger size |
+| `scripts/proof_card.py`, `scripts/article_shot.js` | Proof-card PNGs (highlighter in 4 steps) from an article screenshot; the screenshot itself with phrase positions (headless Chrome) |
+| `scripts/sfx_catalog.py` | Builds `~/.claude/capcut/sfx.md` from sound-effect folders: what each file sounds like (earshot tags), length, loudness, onset and peak time. Runs in earshot's venv, not the capcut one |
 
 Read `reference/format.md` before writing anything to a project. For a resource (effect, transition, font ...)
 look it up in `~/.claude/capcut/catalog/index.md`; if the catalog is missing, run `harvest.py`.
@@ -88,7 +93,7 @@ segment and every cloned material). That brings the helper materials CapCut expe
 
 Transcripts: mlx-whisper `mlx-community/whisper-large-v3-turbo` with `word_timestamps=True`. For an already-cut
 timeline, render the main track's audio first (see `timeline_audio()` in `inverted_captions.py`) so word times
-equal timeline times. Whisper invents words in the last ~0.1 s of a clip (many zero-length words: drop them) and
+equal timeline times; when the clips' sound is separated (format.md), use `mixdown.py`'s `voice.wav` instead. Whisper invents words in the last ~0.1 s of a clip (many zero-length words: drop them) and
 can garble very short words differently from run to run ("really" / "literally"); flag those spots for the user
 to check by ear instead of guessing. Check captions against the transcript by text (every spoken word on screen
 exactly once), and make sure such a check can fail before trusting a pass.
