@@ -1,6 +1,6 @@
 ---
 name: js3d-broll
-description: Lit 3D B-roll rendered in JavaScript (three.js inside the Remotion project) at near-Cycles quality in about a minute per clip instead of half an hour - figures like the crash-test dummy, props, objects, rooms, courts, and outdoor scenes lit by sun and sky (a garden with trees, grass, flowers, birds, a rabbit with fur) - as 1080x1920 (or 16:9) clips for a CapCut overlay. Soft shadows, depth of field, motion blur, glossy floor reflections and Blender's exact AgX colour. Use when an edit needs a 3D animation that is not anatomy (anatomy stays /anatomy-broll), when the user asks for 3D B-roll "in JavaScript" / "without Blender", or wants a Blender scene ported to JS.
+description: Lit 3D B-roll rendered in JavaScript (three.js inside the Remotion project) in under a minute per clip instead of half an hour - objects, numbers, charts as physical things and simple characters on a flat backdrop colour (the stage template: tanks that fill, numbered cubes, a clay figure), figures like the crash-test dummy, rooms, courts, and outdoor scenes lit by sun and sky (a garden with animals) - as 16:9 or 9:16 clips for a CapCut overlay. Soft shadows, depth of field, motion blur. Also glass and clear plastic (a traced clip, or two traced stills animated in 2D). Use when an edit needs a 3D animation that is not anatomy (anatomy stays /anatomy-broll), when an explainer animation should look 3D instead of drawn, when the user asks for 3D B-roll "in JavaScript" / "without Blender", or wants a Blender scene ported to JS.
 ---
 
 # js3d-broll
@@ -18,6 +18,26 @@ are ~10-15/255 darker.
 Built from scratch 2026-11-11 (`template/GardenScene.tsx`, no Blender original, no downloaded assets): a garden at
 golden hour, 3.65 million triangles, 240 frames at 32 passes in 3 min 30 s (0.87 s per frame; a test frame 3-9 s).
 That scene needed light, plants and fur the dummy never had; they are in the "Outdoor scenes" section below.
+
+Third template 2026-11-29 (`template/StageScene.tsx`): objects, numbers, words and simple characters on one flat
+backdrop colour. The fastest of the three and the one for explainer animations: three Spencer clips of 4-8 s
+rendered in 19-50 s each, and Ben called them "pretty much perfect". Section "Stage scenes" below.
+
+## Which route
+
+| The shot | Route | Cost on the M4 |
+|---|---|---|
+| Objects, numbers, a chart as physical things, a simple character; glass that only has to look like glass | `StageScene.tsx` (fast, rasterised) | 0.15-0.25 s a frame: a 4-8 s clip in 19-50 s |
+| A posed figure in a room, or a Blender scene to port | `DummyScene.tsx` | ~0.3 s a frame |
+| Outdoors: sun, sky, plants, animals | `GardenScene.tsx` | ~0.9 s a frame |
+| A product of glass or clear plastic that must look photographed, and does not turn | Trace two stills once, animate in 2D ("The same glass object in 2D") | ~45 s a still, then 5-10 s a clip |
+| The same, turning | Trace every frame ("Glass and clear plastic") | ~25 s a frame: 50 min for 4 s |
+| Anatomy | /anatomy-broll (Blender) | minutes a frame |
+
+What costs time is building the object in code, not rendering: boxes, cylinders, spheres and text are minutes; a
+pair of glasses took about an hour; people, faces, hands and animals as real anatomy are where it breaks (build them
+as round clay shapes, or use a cut-out photo). Tracing uses the whole GPU: it made Ben's Mac lag while he edited in
+CapCut, the fast routes did not. Say so before starting a traced render while he is working.
 
 **Not for anatomy**: translucent tissue (subsurface scattering) and the Z-Anatomy meshes are untested here; use
 /anatomy-broll (Ben wants anatomy to look like a medical render). Art direction as always: lit, moody 3D, never flat
@@ -51,8 +71,9 @@ curl -L -o ~/claude-code/animations/public/js3d/spruit_sunrise_4k.hdr https://dl
 
 ## Make a clip
 
-1. Pick the template nearer to the shot: `DummyScene.tsx` (studio or arena: spot + area lights, glossy floor, a posed
-   figure) or `GardenScene.tsx` (outdoors: sun + sky, plants, animals, haze). Copy it to
+1. Pick the template nearer to the shot ("Which route"): `StageScene.tsx` (objects, numbers and characters on a flat
+   backdrop), `DummyScene.tsx` (studio or arena: spot + area lights, glossy floor, a posed figure) or
+   `GardenScene.tsx` (outdoors: sun + sky, plants, animals, haze). Copy it to
    `~/claude-code/animations/src/<Client>/<Name>.tsx`, rename the export, register it in `src/Root.tsx` (`<Composition id=... durationInFrames fps={30} width={1080} height={1920} defaultProps={{ passes: 32 }} />`).
    Say so to Ben before touching Root.tsx; other sessions edit it too, so add lines, never rewrite it.
 2. Replace the scene, keep the engine (map below). Time events to words in frames, like the dummy's touchdown on "3-5".
@@ -65,7 +86,7 @@ curl -L -o ~/claude-code/animations/public/js3d/spruit_sunrise_4k.hdr https://dl
 Frames are a pure function of the frame number (fixed Halton samples per pass): two renders are bit-identical, and
 Remotion may render frames in any order or in parallel tabs. Never carry state from one frame to the next.
 
-## The template: engine vs scene
+## The template: engine vs scene (DummyScene.tsx)
 
 Engine (keep): `rotA/mm/mv/frame/spline` (mathutils equivalents, so Blender maths ports 1:1), `ring` +
 `catmullClark` + `solid/vseg/yseg/tube` (shells from profile rings, subdivided twice like a Subsurf modifier), `mat`
@@ -77,6 +98,70 @@ canvas, hoop and arena, the camera keys `CAM` and the fx (rings, flash, heat glo
 Coordinates: everything sits in `root`, a group turned -90 deg about X, so positions are Blender's (Z up); convert
 single points with `b2t()` for things outside `root` (camera, area lights). Lens: vertical sensor 24 mm,
 `fov = 2 atan(12 / lens)`. Focus: `focus` = distance to the subject along the view.
+
+## Stage scenes: objects, numbers and characters on a flat backdrop (StageScene.tsx)
+
+For an animation that explains something (a quantity, a ratio, a sequence, a comparison) and should look like lit
+3D instead of a drawing. The demo in the template has one of each building block; `Js3dStage` in the animations
+project renders it (90 frames in 24 s with bundling).
+
+**What is in the file.** It needs three.js and the client's font file in `public/`, nothing else. `stage(canvas)` is the renderer: keep it. `build()` is the scene: replace it. It adds
+objects to `scene`, and hands `frame()` two functions: `update(t)` poses everything for time `t` in frames,
+`shot(t)` returns the camera. Both must be pure functions of `t` (each pass has its own moment inside the shutter,
+and Remotion renders frames in any order). The three client values sit at the top: frame size, `BACKDROP`, `FONT`.
+
+**How a frame is made.** N passes (24 for a clip, 8-16 for a test still), each a normal three.js render with:
+- the key light at another point of a disk 1.1 units wide (the mean is a soft shadow);
+- a second shadow-casting light from another sky direction (the mean darkens where things are close to the floor
+  or to each other: contact shadow);
+- the camera at another point of the lens, always aimed at `tgt` (depth of field, focus on the target);
+- a sub-pixel shift (anti-aliasing) and its own time inside half a frame (motion blur).
+
+**The flat backdrop.** The floor is a `ShadowMaterial`: it draws nothing but the shadows, so the backdrop stays one
+colour and a clip sits flush on the client's colour still. The output curve is the identity below 0.76 linear, so
+the backdrop keeps its exact value in the middle of the frame; the corner darkening then pulls the edges down
+(a corner of `#DD4FE0` measures (186, 63, 188)). For an exactly flat backdrop set the darkening to 0 in the output
+shader. Everything that casts a shadow must sit within 9 units of (0, 0.8, 0), or widen the lights' shadow cameras.
+
+**Building blocks** (all in the template):
+- *Glass*: one closed rounded block with `MAT.glass()`; whatever is inside it is a separate opaque mesh (a liquid
+  growing from its floor by `scale.y`, cells that pop in). No traced refraction: it reads as clean glass, not as a
+  photographed product. Two glass objects do not see each other through one another.
+- *Words and numbers*: `word(text, height, layers)` stacks the same cut-out plane 12 times, the back ones darker:
+  letters with thickness that cast their own shadow. `printed(text)` puts a number on every face of a box.
+- *A character*: round shapes (spheres, capsules, cones) in one group, ink dots and bars for the face. It acts by
+  squashing (`scale (k, s, k)` with `k = 1 / sqrt(s)`: flatter means wider), by groups that tilt (hips, neck), by
+  parts that swap (eyes for crosses) and by brows that turn. Anything that must stay readable on a flattened body
+  (cross eyes, a tongue) goes outside the squashing group and is placed from `s` and `k`.
+- *Motion*: `pop()` for things arriving, `spring()` for the answer to a hit (past the mark, then settling), a fall
+  as `height * (1 - u * u)` over nine frames so it lands on its cue, a small target shake after an impact.
+- *Camera*: `orbit(target, azimuth, elevation, distance)`. A slow arc of 20-30 degrees over the clip is what makes it
+  read as 3D; pull back as things are added rather than starting wide. Elevation 9-11 degrees.
+
+**Timing.** Cues are frames from the clip's start, taken from the project: the main-track piece's timeline start,
+its source start and the word times of the raw transcript give each word's frame; where the client's captions put
+a keyword, use the keyword's start (that is what the viewer reads). One event per word.
+
+**Do not repeat the captions.** When the edit has captions over the bottom of the frame, keep every object above
+them (the caption zone is the preset's number) and let only numbers stand as words in the scene; a label the
+caption already shows at that moment is left out.
+
+**Colour.** Palette that held on a saturated backdrop: glass, glossy white, dark graphite, clay in a light or a
+very dark tone, gold or steel for metal, one red accent. The floor's colour comes back as light from below
+(the hemisphere light), so white things take a tint of the backdrop: that is what ties them to it.
+
+**Check a clip** (all three were checked this way): frame count; no frame with pure (255, 0, 255) pixels (a broken
+WebGL frame); the frame-to-frame difference at 240 x 135 peaks only where something lands. Then look at a sheet of
+frames at the cues.
+
+**Measured** (1920 x 1080, 24 passes, M4, render command as in "Make a clip"): tanks 236 frames in 50 s, cubes 121
+in 19 s, average man 160 in 26 s; a test still at 12-16 passes 3-5 s. The first glass test came out milky white:
+see Pitfalls.
+
+**Into the project.** A new clip goes in as a full-frame overlay (step 5). Replacing a comp that is already in the
+edit: copy the project, point that segment's video material at the new file (path, material_name, duration,
+`has_audio: false`) and leave the segment where it is; `Editor/Spen/negativity/v5.py` does it and refuses when the
+old file is used more than once or the new clip is shorter than the slot.
 
 ## Outdoor scenes: what GardenScene.tsx adds
 
@@ -322,6 +407,58 @@ python3 ~/.claude/skills/js3d-broll/scripts/compare.py ref.png ours.png   # PSNR
   - Its sheen is far stronger than three's (the blackbird came out grey) and it has no bump maps.
   - `WebGLPathTracer` is marked deprecated in favour of a WebGPU one; pin the version.
 
+## Glass and clear plastic: path-trace the whole clip
+
+The rasteriser has no refraction, so a small object of glass or clear plastic (glasses, a bottle, a lens) is traced
+with `three-gpu-pathtracer` for every frame instead. First done 2026-11-28 for Spencer's red-lens glasses with a
+clear frame, turning on Spen magenta: `~/claude-code/animations/src/Spen/RedGlasses.tsx` (one clip, not a template;
+copy its `build()` plumbing: tracer, output quad, read-back to a 2D canvas, `setScene` per frame).
+
+- **0.0.27 renders all glass black on Apple GPUs.** `iorRatioToF0` is `pow((1 - eta) / (1 + eta), 2.0)`; the base is
+  negative for every ray leaving a volume, `pow` of a negative base is NaN under Metal, and the tracer drops a path
+  whose throughput is NaN. Replace it (and `pow(tanTheta, 2.0)`) with a multiplication in
+  `tracer._pathTracer.material.fragmentShader` before the first sample. Found by patching the shader's `DEBUG_MODE`
+  output to report which exit condition ended the path and which value was NaN; a plain glass sphere is the control.
+- **Volume or film.** A transmissive material with `thickness` 0 and no `attenuationDistance` is a thin film: no
+  refraction, it only tints. Give it either one and it is a solid; every mesh must then be closed and face outwards
+  (the scene throws if a mesh's signed volume is not positive: that caught a NaN vertex).
+- **Colour by path length.** Light that travels `d` inside keeps `attenuationColor ^ (d / attenuationDistance)`: set
+  the distance to the lens's thickness and the colour to what it lets through.
+- **Backdrop.** A ray that only passed through glass reads `scene.background`, a reflected one `scene.environment`.
+  With a flat colour as background the object gets no dark edges and looks milky. Use one equirect map for both: the
+  region behind the object is the backdrop colour exactly, the rest a dark room with strip lights. Rays the edges
+  bend far enough see the room.
+- **Exact backdrop colour.** Own output shader: identity below 0.76, roll-off above, then sRGB. Measured on the
+  PNG: `#DD4FE0` comes out as (221, 79, 224).
+- **Depth of field.** `PhysicalCamera` takes the focal length in mm and the scene in metres. In a cm scene:
+  `fStop = getFocalLength() * 0.5e-3 / <lens radius in cm>`.
+- **Speed.** `tiles.set(1, 1)` was about twice as fast as 2 x 2 here; `bounces` 8 with `transmissiveBounces` 12.
+- **Cost** (M4, 1920x1080): about 0.17 s per sample, so 25 s per frame at 144 samples; the 120-frame clip took 50 min.
+  64 samples left visible grain in the clear plastic. A test frame at 16-64 samples takes 10-20 s with bundling.
+- **Checked on the finished MP4:** 120 frames, 4.000 s, no audio, the backdrop one value in every frame
+  ((221, 79, 225): blue is 1 higher than in the PNG after the yuv420 encode), no (255, 0, 255) frame, frame-to-frame
+  difference at quarter size max / median 1.48.
+- A soft glint inside each lens's upper outer corner in the straight-on pose is the temple tip behind it, seen
+  through the lens: its blur (12 px) puts it 13 cm behind the focus plane, where the tips are.
+
+### The same glass object in 2D: two stills instead of a traced clip
+
+When the object does not have to turn, trace it once and animate in 2D (2026-11-28, `src/Spen/RedLens.tsx`, Ben
+picked it over two other looks: "B is perfect. This actually looks really realistic").
+
+- Trace the same pose twice with a flat colour behind the glass, once black and once off-white (`RedGlasses.tsx`
+  props `flat`, `paper`, `yaw`; 256 samples, 45 s each). On any backdrop `c` the picture is `E + T * c`:
+  `E` = the black still (what the object adds: reflections), `T = (white - black) / white` in linear light (what it
+  lets through). `Editor/Spen/redlightglasses/redlens_matte.py` writes both plus a shadow shape.
+- In the comp everything drawn behind is multiplied by `T` (`mix-blend-mode: multiply`), then `E` is added
+  (`plus-lighter`). The three layers must be siblings in one stacking context (`isolation: isolate` on the parent);
+  a transformed wrapper around them would blend only inside itself. Move each picture with the same transform.
+- Control: the lens came out as T = (0.932, 0.039, 0.012) against the material's (0.93, 0.04, 0.01).
+- A clip of 87 frames renders in 5-10 s. Light that passes behind the lenses is filtered for real, so the
+  backdrop can be anything 2D (a moving light, bokeh, a spectrum band).
+- **A pure white `scene.background` colour stays black in 0.0.27**: its colour texture starts with a white top
+  colour, the tracer only fills it when the colour differs, so white is never written. Use `#fdfdfd`.
+
 ## Measured facts (do not re-derive)
 
 - Colour: Blender 5.2's AgX is not three.js's `AgXToneMapping` (grey 0.18 -> 118 vs 128, up to 48/255 off). The
@@ -339,12 +476,20 @@ python3 ~/.claude/skills/js3d-broll/scripts/compare.py ref.png ours.png   # PSNR
 
 ## Pitfalls
 
+- Glass with three's own `transmission` (StageScene.tsx) turns milky white when `renderer.autoClear` is off and the backdrop is a manual clear: the
+  shadow pass leaves white as the GL clear colour, and three clears the buffer the glass looks through with it. Set
+  `scene.background = new THREE.Color(...)` instead; a colour background forces the right clear in both passes.
+  Found by switching off lamps, room and thickness one at a time: still (240, 240, 240) with everything off.
+- An upright glass face seen from above mirrors what lies in front of it on the floor, not the lights overhead. Its
+  sheen comes from a low light card in the room map (elevation about -15 deg), not from a panel above the horizon.
+
 - One `onBeforeCompile` function serving several variants (closure parameters) needs `customProgramCacheKey`:
   three caches the program by the function's source text and silently reuses the first variant for all.
 - `vertexColors: true` on a geometry without a `color` attribute renders black. No warning.
 - A JS number pasted into GLSL must be a float literal (`x.toFixed(5)`): `vBase * 700` does not compile.
 - Internal shader names change between three versions (r185: `material.diffuseContribution`, not `diffuseColor`).
   Grep the chunk in `node_modules/three/src/renderers/shaders/ShaderChunk/` before patching it.
+- A flat `scene.background` colour of pure white stays black in the path tracer (see "The same glass object in 2D").
 - Never run two renders at once. Headless Chrome then shows the WebGL canvas as solid magenta (255, 0, 255) although
   the pixels in it are right; the same happens after the path tracer has run. `trace()` reads the pixels back with
   `gl.readPixels` and shows them on a 2D canvas; a normal render just has to run alone.

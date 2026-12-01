@@ -17,7 +17,7 @@ from decoding real projects, and each fact in `capcut/reference/` notes how it w
 | `/capcut-learn` | Adds something new to the skill: decodes it, tests it in a scratch project, writes it down |
 | `/capcut-clip` | Finds clips in a finished podcast; you trim and approve them in the browser, then each approved clip gets its own CapCut project |
 | `/capcut-clear "<project>"` | Moves the files a finished project used out of `~/Downloads` to the Trash, keeping anything another project still uses |
-| `/js3d-broll` | Renders lit 3D B-roll (figures, props, rooms) in JavaScript in about a minute per clip. Two templates: the crash-test dummy landing from REEL-33 (studio light) and a garden with animals (sun and sky, plants, fur) |
+| `/js3d-broll` | Renders lit 3D B-roll in JavaScript in under a minute per clip. Three templates: a stage for objects, numbers and simple characters on a flat backdrop colour (explainer animations that look 3D), the crash-test dummy landing from REEL-33 (studio light), and a garden with animals (sun and sky, plants, fur). Also glass: a traced clip, or two traced stills animated in 2D |
 
 Presets are private. They live in `~/.claude/skills/capcut-<client>/` and stay out of this repo.
 
