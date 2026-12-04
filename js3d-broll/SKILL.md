@@ -69,6 +69,14 @@ each as `_diff_2k.jpg`, `_nor_gl_2k.jpg`, `_rough_2k.jpg`; URLs from `api.polyha
 curl -L -o ~/claude-code/animations/public/js3d/spruit_sunrise_4k.hdr https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/spruit_sunrise_4k.hdr
 ```
 
+Without that project (any other machine), make one; the paths below then start at its folder instead:
+
+```bash
+npx create-video@latest my-3d --blank && cd my-3d && npm i three @types/three   # tested: Remotion 4.0.542 + three r187
+echo 'Config.setChromiumOpenGlRenderer("angle");' >> remotion.config.ts            # GPU WebGL in headless Chrome
+mkdir -p public/js3d && cp ~/.claude/skills/js3d-broll/assets/agx_mhc_65.bin public/js3d/
+```
+
 ## Make a clip
 
 1. Pick the template nearer to the shot ("Which route"): `StageScene.tsx` (objects, numbers and characters on a flat

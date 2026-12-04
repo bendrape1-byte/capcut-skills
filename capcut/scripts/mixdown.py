@@ -11,7 +11,7 @@ volume keyframes, fades, audio effects. Overlapping effects are measured togethe
 """
 import json, os, re, subprocess, sys
 
-ROOT = os.path.expanduser("~/Movies/CapCut/User Data/Projects/com.lveditor.draft")
+ROOT = os.environ.get("CAPCUT_ROOT") or os.path.expanduser("~/Movies/CapCut/User Data/Projects/com.lveditor.draft")   # CAPCUT_ROOT: a stage (capcut.py)
 MUSIC_MIN = 15e6   # µs
 
 
@@ -54,7 +54,8 @@ def stems(d, folder):
                     print("missing, not rendered:", path(m) or s["material_id"])
                 continue
             if t["type"] == "video":
-                if m.get("has_audio") and not m.get("has_sound_separated"):
+                # silent in CapCut: sound separated, or bit 1 of extra_type_option (format.md, Separated sound)
+                if m.get("has_audio") and not m.get("has_sound_separated") and not m.get("extra_type_option", 0) & 1:
                     out["voice"].append((path(m), s))
             elif m.get("type") == "record" or path(m) in on_video:   # not the type: whooshes from a video file are video_original_sound too
                 out["voice"].append((path(m), s))

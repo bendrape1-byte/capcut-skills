@@ -15,7 +15,7 @@ samples after they settle. A punch-in is the same call with a bigger face_h.
 """
 import json, os, re, statistics, subprocess, sys, tempfile
 
-ROOT = os.path.expanduser("~/Movies/CapCut/User Data/Projects/com.lveditor.draft")
+ROOT = os.environ.get("CAPCUT_ROOT") or os.path.expanduser("~/Movies/CapCut/User Data/Projects/com.lveditor.draft")   # CAPCUT_ROOT: a stage (capcut.py)
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 

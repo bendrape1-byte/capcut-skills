@@ -16,6 +16,12 @@ Grows the `capcut` skill (`~/.claude/skills/capcut/`, a link into the user's cap
 Client names, client project names, brand details, personal paths and account names never go into core. When a
 technique was found on a client project, describe the technique and keep the client out.
 
+The test for a sentence: would it be just as true for another client? Then it is core, even when it was learned
+on a client's video and even when the session is working in that client's preset. A field name from
+`draft_info.json`, or what CapCut, Whisper or ffmpeg does, is always core; the preset keeps the client's value and
+a pointer ("capcut `reference/format.md`, <section>"). Why: an edit for one client never loads another client's
+preset, so a mechanism written there is lost to every other edit.
+
 ## 2. Decode it
 
 If the user did it by hand in CapCut, find it in that project's `draft_info.json` (CapCut can stay open for
@@ -35,8 +41,14 @@ see (use computer use only if they ask). A failed test is a finding too: note it
   ("Verified by writing, 2026-10-19: ..."). Keep the existing tone: short, exact, values and field names.
 - A whole technique (several steps, like inverted captions): its own `reference/<technique>.md` with the steps in
   CapCut terms, what it looks like in the file, and the script call. Add a row to the Files table in `SKILL.md`.
+- A new section in `format.md` also gets a line in the section table in `SKILL.md`. Without it the section is
+  found only by someone reading the whole file.
 - Code only when it will be reused: a function in `scripts/capcut.py`, or one script per technique. Leave one
   runnable check for any non-trivial logic. Remove anything the new fact proves wrong.
+- In a preset: write the rule as it stands now. A rule the user replaced is deleted, not kept under the new one;
+  the story of a video (what was built, what the user changed, what was tried) goes into `HISTORY.md` beside the
+  preset's `SKILL.md`. Why: the whole `SKILL.md` loads on every edit, and an old note next to the rule that
+  overrides it gets followed.
 
 ## 5. Hand over
 

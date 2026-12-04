@@ -8,6 +8,13 @@ description: Create a client preset for CapCut editing - a private skill capcut-
 Makes `~/.claude/skills/capcut-<client>/`, invoked afterwards as `/capcut-<client>`. A preset holds only what is
 specific to one client. CapCut mechanics stay in the `capcut` skill; read its `SKILL.md` first.
 
+Two rules for what goes into a preset, now and later (the reasons are in the `capcut` skill, "Where new knowledge
+goes"):
+- **No mechanism.** A field name from `draft_info.json`, or what CapCut, Whisper or ffmpeg does, goes into the
+  `capcut` skill. The preset keeps the client's value and a pointer. Other clients' edits never load this file.
+- **Current rules only.** A rule the user replaces is deleted, not kept under the new one. What happened on which
+  video goes into `HISTORY.md` beside `SKILL.md`, which is read only when someone asks for it.
+
 Presets are private: they live only in `~/.claude/skills/`, never in the capcut-skills repo.
 
 ## Steps
@@ -67,4 +74,5 @@ CapCut project `<name>`: what to copy from it (caption style, grading layer, tra
 1. ...
 ```
 
-Later learnings about this client go into the preset (via `/capcut-learn`), not into `capcut`.
+Later learnings about this client's choices go into the preset; anything learned about how CapCut works goes
+into `capcut` (via `/capcut-learn`), with a pointer here.

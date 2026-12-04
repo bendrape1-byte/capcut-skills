@@ -2,8 +2,10 @@
 
 A pop-up of the real article behind a claim in the video ("over 200,000 ... every year"): the outlet's header, the
 headline and the sentence with the number, cropped from a screenshot of the live page, with a highlighter sweeping
-over the number. Built 2026-10-30 for one video (three cards): checked in the file and in `render_preview.py`, not
-yet seen in CapCut.
+over the number. Built 2026-10-30 for one video (three cards): checked in the file and in `render_preview.py`.
+Seen in CapCut since, in part: a card made with steps 1-3 as a single PNG was placed by script on 2026-11-17; the
+user kept it, gave it an animation of his own and exported the clip (2026-11-18). The four-step highlighter sweep
+and the pop-in keyframes of step 4 are still unseen in CapCut.
 
 ## 1. Source
 
@@ -20,7 +22,9 @@ node scripts/article_shot.js "<url>" shot.png '{"w": 720, "full": true, "phrases
 
 Headless Chrome at 720 CSS px wide (a phone-width column, short lines that crop well), PNG at 2x. It prints each
 phrase's boxes (one per text line, CSS px: double them for the PNG) and the fixed/sticky elements; hide cookie banners
-and pop-ups with `"css": "<selector> {display: none !important}"` and capture again. Needs Google Chrome and
+and pop-ups with `"css": "<selector> {display: none !important}"` and capture again. A site that refuses headless
+Chrome stays refused: pubmed.ncbi.nlm.nih.gov answers 403 (2026-11-17), so capture the paper's
+pmc.ncbi.nlm.nih.gov page instead and say so; never work around a block. Needs Google Chrome and
 playwright-core (`npm i -g playwright-core`, then `NODE_PATH=$(npm root -g)`, or `PLAYWRIGHT_CORE=<its folder>`).
 
 ## 3. Card

@@ -32,6 +32,13 @@ CapCut's home page to the finished file in 47 s; from a closed CapCut to the fil
   render is done); Cancel deletes it. If the name is taken CapCut adds `(1)`, `(2)`.
 - The dialog keeps its settings from the last export: resolution, frame rate, codec, and the Audio tick, which adds
   an `.MP3` next to the video. The script does not change them.
+- **Frame rate (2026-12-02):** the dialog's controls are named but their values are not in accessibility
+  (`ExportSharpnessInput` = resolution, `ExportbitRateInput`, `ExportEncoderInput`, `ExportFormatInput`,
+  `FrameRateInput`, `AudioFormatInput`). A click on `FrameRateInput` opens a list whose entries ARE named: `24fps`
+  `25fps` `29.97fps` `30fps` `50fps` `59.94fps` `60fps` `120fps`. Ten script-built 30 fps projects (59.94 fps
+  footage) all exported at 30 until `60fps` was picked: `export_app.py --fps 60fps` does that click each time.
+  Whether the dialog opens at the project's frame rate or at the last one used is not settled (the pick was made
+  per project and never left to carry over). Resolution stayed 4K without touching it.
 - After the export a panel offers sharing; a second, TikTok-shaped render starts in it. Close ends both.
 - Opening and closing a project makes CapCut save it again (`draft_info.json` rewritten) and puts it first on the
   home page.
@@ -44,6 +51,15 @@ whose timeline was complete: every path in `draft_info.json` existed and the exp
 missing file was one that is only in the media bin (`draft_meta_info.json`, `draft_materials`). Escape closes the
 dialog and the export runs. `export_app.py` does that and says so; look at the exported file afterwards, a clip that
 really is missing would show in it.
+
+## The "Features are being applied" notice
+After Export is clicked CapCut can put up a small dialog: "Features are being applied / Your video will export once
+the features are applied", with Cancel and a confirm button (`automationcancelBtn`, `automationconfirmBtn`; the
+texts are static texts of that dialog window). Seen 2026-12-02 on a project with stabilised B-roll and a cut-out
+picture, exported right after a script had written it. The export does not finish on its own: the rendered file
+sat in the temp folder for 7 minutes until the confirm button was clicked, then it moved into place at once.
+`export_app.py` clicks confirm and says so. Which feature it waits for, and whether the file rendered before the
+click has it applied, is not known (the cut-out was in it).
 
 ## Limits
 - The Mac has to be awake and unlocked. The script moves the real mouse and brings CapCut to the front.

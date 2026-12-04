@@ -1,9 +1,9 @@
 """Export a project with CapCut's own Export, by script: no computer use, nobody at the Mac.
 
-    python3 export_app.py "Project name" [--quit]
+    python3 export_app.py "Project name" [--quit] [--fps 60fps]
 
 Opens the project from CapCut's home page, File > Export, clicks Export with the dialog's settings as they were
-last left, waits for the file, checks its length against the project, closes the panel and the project.
+last left (--fps picks a frame rate first: the only setting it can change), waits for the file, checks its length against the project, closes the panel and the project.
 Prints the exported file's path. --quit also quits CapCut, so scripts can write projects again.
 
 It uses the real mouse and brings CapCut to the front, so it is for when the user is away. The Mac has to be
@@ -24,6 +24,8 @@ def ui():
     assert r.returncode != 2, "no Accessibility permission for the app running this script"
     els = {}
     for line in r.stdout.splitlines():
+        if line.count("\t") < 4:                # a name with a line break (a two-line caption) spills over
+            continue
         name, x, y, w, h = line.rsplit("\t", 4)
         els.setdefault(name, (int(x) + int(w) / 2, int(y) + int(h) / 2))
     return els
@@ -53,7 +55,7 @@ def seconds(path):
     return float(r.stdout.strip() or 0)
 
 
-def main(name, quit=False):
+def main(name, quit=False, fps=None):
     want = json.load(open(f"{ROOT}/{name}/draft_info.json", encoding="utf-8"))["duration"] / 1e6
     start = time.time()
     subprocess.run(["open", "-a", "CapCut"], check=True)
@@ -79,8 +81,20 @@ def main(name, quit=False):
     subprocess.run(["osascript", "-e", 'tell application "System Events" to tell process "CapCut" to click '
                     'menu item "Export" of menu "File" of menu bar 1'], check=True, capture_output=True)
     _, els = wait(EXPORT, timeout=60)
+    if fps:                                     # the dialog's frame rate (it opens at the project's: 30 for a 30 fps project)
+        x, y = els["FrameRateInput"]
+        click(x, y)
+        _, opts = wait(fps, timeout=15)         # the list's entries are named: 24fps 25fps 29.97fps 30fps 50fps 59.94fps 60fps 120fps
+        click(*opts[fps])
+        time.sleep(2)
+        els = ui()
+        assert fps not in els and EXPORT in els, "the frame rate list did not close"
     click(*els[EXPORT])
-    _, els = wait(DONE, timeout=600 + 20 * want)
+    state, els = wait(DONE, "automationconfirmBtn", timeout=600 + 20 * want)
+    if state != DONE:                           # "Features are being applied. Your video will export once the features
+        click(*els["automationconfirmBtn"])     # are applied.": the export waits behind this notice until it is confirmed
+        print("confirmed CapCut's 'Features are being applied' notice", file=sys.stderr)
+        _, els = wait(DONE, timeout=600 + 20 * want)
     new = [f for f in glob.glob(f"{OUT}/*/*.mp4") if os.path.getmtime(f) > start]
     assert new, "CapCut says it exported, but no new mp4 is in ~/Movies/CapCut"
     out = max(new, key=os.path.getmtime)
@@ -108,5 +122,6 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("name")
     ap.add_argument("--quit", action="store_true")
+    ap.add_argument("--fps", help="pick this entry of the dialog's frame rate list first, e.g. 60fps")
     a = ap.parse_args()
-    main(a.name, a.quit)
+    main(a.name, a.quit, a.fps)

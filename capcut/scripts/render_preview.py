@@ -16,7 +16,7 @@ no letter spacing, stroke or shadow).
 import json, os, re, shutil, subprocess, sys, tempfile
 import capcut, mixdown
 
-ROOT = os.path.expanduser("~/Movies/CapCut/User Data/Projects/com.lveditor.draft")
+ROOT = os.environ.get("CAPCUT_ROOT") or os.path.expanduser("~/Movies/CapCut/User Data/Projects/com.lveditor.draft")   # CAPCUT_ROOT: a stage (capcut.py)
 
 
 def main(name, out, transcribe=False, captions=False, mix=False):
