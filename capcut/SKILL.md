@@ -7,7 +7,7 @@ description: Edit CapCut (desktop, macOS) projects by script - cuts, captions, k
 
 Everything here is client-neutral CapCut knowledge. Client styles (template project, fonts, caption look, sound,
 rules) are **presets**: separate skills named `capcut-<client>` in `~/.claude/skills/`, made with `/capcut-new`.
-New CapCut knowledge goes in here with `/capcut-learn`. `/capcut-clear` frees disk space after an edit.
+New CapCut knowledge goes in here with `/capcut-learn-project`. `/capcut-learn` takes a finished video apart and rebuilds its edit. `/capcut-clear` frees disk space after an edit.
 `/anatomy-broll` renders realistic anatomy B-roll (Blender) to drop in as an overlay.
 
 Mac only, CapCut desktop 9.x. The project format is not official; every fact in `reference/` says how it was verified.
@@ -154,4 +154,4 @@ kept every word). Transcribe the cut audio and read it before captioning; lower 
 ## Something not covered here
 
 Decode it, do not guess: have the user make a copy of a project, change exactly one thing in the copy, then
-`diff.py "before" "after"`. Then follow `/capcut-learn` to write it down and, if worth it, code it.
+`diff.py "before" "after"`. Then follow `/capcut-learn-project` to write it down and, if worth it, code it.

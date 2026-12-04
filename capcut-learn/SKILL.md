@@ -1,56 +1,104 @@
 ---
 name: capcut-learn
-description: Teach the capcut skill a new CapCut feature or technique - decode how CapCut stores it, write the verified fact into the skill, and optionally code a helper or builder for it. Use when the user runs /capcut-learn, shows a new trick they did in CapCut, says "add this to the skill", "remember how this works", or when an edit needed something the capcut skill did not know.
+description: Take a finished video apart and rebuild its edit in CapCut - measure every frame and the sound, list each part of the edit (cuts, framing and zooms, captions, B-roll, transitions, effects, grade, sound effects, music), map each to what the capcut skill, the user's resource catalog and presets can do, then build the closest copy and compare it with the original. Use when the user runs /capcut-learn, gives a reference video and says "make it like this", "copy this edit", "replicate this style", "learn this video", or wants to know how a video was edited.
 ---
 
 # capcut-learn
 
-Grows the `capcut` skill (`~/.claude/skills/capcut/`, a link into the user's capcut-skills git repo). Read its
-`SKILL.md` and `reference/format.md` first, so you add to what is there instead of repeating it.
+Reference video in, CapCut project out that looks and sounds as close to it as the resources allow, plus a written
+breakdown. Builds on the `capcut` skill: read its `SKILL.md` first. A CapCut mechanism the skill does not know yet
+goes through `/capcut-learn-project`; a look worth keeping goes into a preset with `/capcut-new`.
 
-## 1. Sort it: core or preset?
+## What to get from the user
 
-- **Core** (`capcut`): how CapCut works. True for every user and every client. This repo may be public.
-- **Preset** (`capcut-<client>`): a client's choices (their font, their sounds, their rules, their template).
+- **The video**: a local file. Given a link, get the file first (ask, or use the usual download route).
+- **Context**: what to copy (the whole edit, or only the captions / pacing / sound), whose footage the copy is built
+  from, and which client or preset it is for. Without footage of their own there is nothing to build on (the
+  reference has its captions burned in): deliver the breakdown and the build plan, and say so.
 
-Client names, client project names, brand details, personal paths and account names never go into core. When a
-technique was found on a client project, describe the technique and keep the client out.
+## 1. Measure
 
-The test for a sentence: would it be just as true for another client? Then it is core, even when it was learned
-on a client's video and even when the session is working in that client's preset. A field name from
-`draft_info.json`, or what CapCut, Whisper or ffmpeg does, is always core; the preset keeps the client's value and
-a pointer ("capcut `reference/format.md`, <section>"). Why: an edit for one client never loads another client's
-preset, so a mechanism written there is lost to every other edit.
+```sh
+~/.claude/capcut/.venv/bin/python ~/.claude/skills/capcut-learn/scripts/analyze.py VIDEO OUTDIR
+~/claude-code/earshot/.venv/bin/earshot timeline VIDEO --video VIDEO > OUTDIR/sound.txt   # if earshot is installed
+```
 
-## 2. Decode it
+OUTDIR goes beside the video or in the scratchpad, never into the capcut-skills repo. 15 s for a 19 s 1080x1920 ad.
+The script docstring lists the files. Code covers every frame (`changes.tsv`); Claude looks only at the frames that
+matter, because it sees still images and big images get shrunk before it sees them.
 
-If the user did it by hand in CapCut, find it in that project's `draft_info.json` (CapCut can stay open for
-reading). When it is unclear which fields matter: ask the user for a copy of the project without the change, or to
-copy the project and make exactly one change, then
-`python3 ~/.claude/skills/capcut/scripts/diff.py "before" "after"`.
+## 2. Look and listen
 
-## 3. Prove it by writing
+In this order:
 
-A fact read from a file is a guess until a project written by script shows it in CapCut. Build a small test with
-`capcut.copy_project()` (never write the user's project) and ask the user to open it in CapCut and report what they
-see (use computer use only if they ask). A failed test is a finding too: note it.
+1. `every_1s_*.png`: format, shots, framing, grade, where text sits, slow moves (keyframed zooms, fades).
+2. `events_*.png` with `events.tsv`: every jump in the picture (cuts, B-roll in and out, flashes, punch-ins). The
+   score does not say what kind: a cut between two shots of the same person scored 4, a picture popping in 3.5. Look.
+3. `words_*.png` with `words.json`: what the captions show at each spoken word. This is the caption system: words
+   per caption, how a word comes in (pop, fade, colour change), when a line clears, which words get a bigger style.
+4. Detail where a sheet is too small: `analyze.py frame VIDEO T OUT.png [X Y W H]` (full size, crop in fractions).
+   For a transition, take frames 2 before to 2 after the event (one frame = 1/fps s).
+5. Sound: `sound.txt` (earshot) for loudness, sections, music or not, candidate hits; `spectrogram.png`,
+   `loudness.tsv`. Earshot tags are hints: check a candidate with `earshot match` on a cut-out excerpt before
+   calling it a whoosh. Use the earshot skill for any judgement about sound.
 
-## 4. Write it down
+## 3. Write the breakdown
 
-- A format fact: add it to `reference/format.md` in the matching section, with how and when it was verified
-  ("Verified by writing, 2026-10-19: ..."). Keep the existing tone: short, exact, values and field names.
-- A whole technique (several steps, like inverted captions): its own `reference/<technique>.md` with the steps in
-  CapCut terms, what it looks like in the file, and the script call. Add a row to the Files table in `SKILL.md`.
-- A new section in `format.md` also gets a line in the section table in `SKILL.md`. Without it the section is
-  found only by someone reading the whole file.
-- Code only when it will be reused: a function in `scripts/capcut.py`, or one script per technique. Leave one
-  runnable check for any non-trivial logic. Remove anything the new fact proves wrong.
-- In a preset: write the rule as it stands now. A rule the user replaced is deleted, not kept under the new one;
-  the story of a video (what was built, what the user changed, what was tried) goes into `HISTORY.md` beside the
-  preset's `SKILL.md`. Why: the whole `SKILL.md` loads on every edit, and an old note next to the rule that
-  overrides it gets followed.
+`OUTDIR/breakdown.md`:
 
-## 5. Hand over
+- **Header**: size, fps, length, shot count and average shot length, caption words per screen and font look,
+  colours, grade, loudness, music yes or no.
+- **One row per part of the edit**, in time order: time | layer (cut, framing/zoom, B-roll/overlay, transition,
+  effect/flash, caption, graphic, grade, sound effect, music, voice) | what is seen or heard | CapCut route (below) |
+  sure / guess.
+- **Rules**: what repeats ("every cut to B-roll gets a white flash and a shutter", "keyword line every 3-5 words").
+  The rules are what gets rebuilt; single rows show where they apply.
 
-Show the user the diff of the capcut-skills repo (`git -C <repo> diff`, repo path: `readlink ~/.claude/skills/capcut`).
-Commit only after they say so; never push unless asked.
+## 4. Map to resources
+
+For each row, in this order, take the first that fits:
+
+1. A preset that already does this look (`~/.claude/skills/capcut-*/SKILL.md`): fastest base, and its template
+   project already has the fonts and effects.
+2. The user's catalog `~/.claude/capcut/catalog/` (`index.md` first): every effect, transition, animation, font and
+   mask they have used, with ids and a block to clone. Pick the nearest by look, and say it is the nearest.
+3. The `capcut` skill: `reference/format.md` sections, its techniques (inverted captions, proof cards, punch-ins
+   with `faces.py`, masks, blend modes) and scripts.
+4. Sound effects: `~/.claude/capcut/sfx.md` (the user's library, tagged by earshot).
+5. B-roll the footage does not have: `/js3d-broll`, `/anatomy-broll`, pictures. Say which shots are substitutes.
+
+A row with no route is a **gap**: list it. If the gap is a CapCut feature, it goes to `/capcut-learn-project` after
+the user has shown it once by hand.
+
+## 5. Build
+
+With the `capcut` skill's rules (copy, never the user's project; CapCut closed while writing) and the preset if
+there is one. Same order and timing as the reference, scaled to the user's footage and words.
+
+## 6. Compare
+
+Export the copy (`capcut/reference/export.md`: the user's Export button, or `export_app.py` when they are away and
+agree), then:
+
+```sh
+~/.claude/capcut/.venv/bin/python ~/.claude/skills/capcut-learn/scripts/analyze.py COPY.mp4 OUTDIR/copy
+~/.claude/capcut/.venv/bin/python ~/.claude/skills/capcut-learn/scripts/analyze.py pair REFERENCE COPY.mp4 OUTDIR/pairs T1 T2 ...
+```
+
+Compare at matching moments (same rule, not the same second when the footage differs): caption look and timing,
+framing, transitions, grade, pacing (shot length), loudness. Fix what is fixable, at most two rounds, then hand over
+with the list of what still differs and why. `render_preview.py` is no substitute: it draws no keyframes, effects,
+transitions or text animations.
+
+## Limits (say them, do not hide them)
+
+- **Fonts**: the closest font in the catalog, not the reference's exact font.
+- **Effects, transitions, animations**: nearest match by look from the catalog, not the original id.
+- **Keyframes**: start, end and size are measured; the easing curve is a guess.
+- **Their B-roll, music and sound files** are not reusable: describe them, substitute, or leave a placeholder.
+- **Sound effects** are hard to find under speech. Test 2026-12-04 on a 19 s 9:16 ad with 30 sound-effect clips in
+  its CapCut project: earshot's tagged events landed within 0.1 s of 6 of them. Treat `sound.txt` as candidates and
+  listen to each.
+
+Measured on the same ad (ground truth: its CapCut project): all 5 main-track cuts were among the 22 events, with
+scores 4 to 41. Word captions were mostly below the event threshold; `words_*.png` showed every caption state.

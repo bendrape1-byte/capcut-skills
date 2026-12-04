@@ -75,4 +75,4 @@ CapCut project `<name>`: what to copy from it (caption style, grading layer, tra
 ```
 
 Later learnings about this client's choices go into the preset; anything learned about how CapCut works goes
-into `capcut` (via `/capcut-learn`), with a pointer here.
+into `capcut` (via `/capcut-learn-project`), with a pointer here.

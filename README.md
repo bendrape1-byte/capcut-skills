@@ -14,7 +14,8 @@ from decoding real projects, and each fact in `capcut/reference/` notes how it w
 | `/capcut` | General CapCut work: cuts, captions, keyframes, speed, masks, blend modes, transitions, inverted captions |
 | `/capcut-new` | Sets up a preset for a client from a project you styled by hand, then asks about the rest |
 | `/capcut-<client>` | Edits in that client's style, once the preset exists |
-| `/capcut-learn` | Adds something new to the skill: decodes it, tests it in a scratch project, writes it down |
+| `/capcut-learn` | Takes a finished video apart (every frame measured, the frames that matter looked at, captions per spoken word, sound) and rebuilds its edit in CapCut from your footage, then compares the copy with the original |
+| `/capcut-learn-project` | Adds something new to the skill: decodes it from a CapCut project, tests it in a scratch project, writes it down |
 | `/capcut-clip` | Finds clips in a finished podcast; you trim and approve them in the browser, then each approved clip gets its own CapCut project |
 | `/capcut-clear "<project>"` | Moves the files a finished project used out of `~/Downloads` to the Trash, keeping anything another project still uses |
 | `/anatomy-broll` | Renders anatomy B-roll in Blender from real 3D models. Three scenes so far: a torn ACL, a sprained ankle and a leg warming up |
@@ -30,7 +31,7 @@ git clone https://github.com/bendrape1-byte/capcut-skills ~/capcut-skills
 python3 ~/.claude/skills/capcut/scripts/harvest.py
 ```
 
-`install.sh` links the six skills into `~/.claude/skills/` and creates a Python env in `~/.claude/capcut/`
+`install.sh` links the eight skills into `~/.claude/skills/` and creates a Python env in `~/.claude/capcut/`
 with mlx-whisper (local transcription, Apple Silicon) and pyphen. `harvest.py` goes through your CapCut
 projects and catalogs every effect, transition, font and animation you've used, with the ids Claude needs to
 clone them. The catalog stays on your machine.
