@@ -20,8 +20,14 @@ goes through `/capcut-learn-project`; a look worth keeping goes into a preset wi
 
 ```sh
 ~/.claude/capcut/.venv/bin/python ~/.claude/skills/capcut-learn/scripts/analyze.py VIDEO OUTDIR
+~/.claude/capcut/.venv/bin/python ~/.claude/skills/capcut-learn/scripts/sfx_track.py VIDEO OUTDIR
 ~/claude-code/earshot/.venv/bin/earshot timeline VIDEO --video VIDEO > OUTDIR/sound.txt   # if earshot is installed
 ```
+
+`sfx_track.py` after `analyze.py` (it puts the word and the picture event beside each hit): splits the sound into
+speech, music and effects (a separation model, ~149 MB, downloaded once; about 2.5x the video's length on 2 CPU
+threads in a Linux container, untimed on a Mac) and lists the hits on the effects track in `effects.tsv`, with one
+clip per distinct sound in `sfx/`.
 
 OUTDIR goes beside the video or in the scratchpad, never into the capcut-skills repo. 15 s for a 19 s 1080x1920 ad.
 The script docstring lists the files. Code covers every frame (`changes.tsv`); Claude looks only at the frames that
@@ -38,9 +44,11 @@ In this order:
    per caption, how a word comes in (pop, fade, colour change), when a line clears, which words get a bigger style.
 4. Detail where a sheet is too small: `analyze.py frame VIDEO T OUT.png [X Y W H]` (full size, crop in fractions).
    For a transition, take frames 2 before to 2 after the event (one frame = 1/fps s).
-5. Sound: `sound.txt` (earshot) for loudness, sections, music or not, candidate hits; `spectrogram.png`,
-   `loudness.tsv`. Earshot tags are hints: check a candidate with `earshot match` on a cut-out excerpt before
-   calling it a whoosh. Use the earshot skill for any judgement about sound.
+5. Sound: `sound.txt` (earshot) for loudness, sections, music or not; `spectrogram.png`, `loudness.tsv`.
+   Sound effects: `effects.tsv` first, not the hits in `sound.txt` (those come from the full mix, where speech and
+   music hide most effects). Each group's clip `sfx/F1.wav` ... goes to `earshot describe` and `earshot match`
+   against the library; `stems/effects.wav` to `earshot timeline` when a stretch needs a closer listen. The
+   `type` column is a coarse hint, like earshot's tags. Use the earshot skill for any judgement about sound.
 
 ## 3. Write the breakdown
 
@@ -97,7 +105,13 @@ transitions or text animations.
 - **Keyframes**: start, end and size are measured; the easing curve is a guess.
 - **Their B-roll, music and sound files** are not reusable: describe them, substitute, or leave a placeholder.
 - **Sound effects** are hard to find under speech. Test 2026-12-04 on a 19 s 9:16 ad with 30 sound-effect clips in
-  its CapCut project: earshot's tagged events landed within 0.1 s of 6 of them. Treat `sound.txt` as candidates and
+  its CapCut project: earshot's tagged events on the full mix landed within 0.1 s of 6 of them. `sfx_track.py` on
+  the separated effects track, 2026-12-14, synthetic effects (whoosh, ding, click, shutter, riser, pop, bass hit)
+  mixed into two real soundtracks 6-14 dB under them, 16 each: AI voices and music, 11 of 16 within 0.1 s and no
+  false hits (the full mix: 4 of 16); a phone-filmed ad with room sound, 5 of 16 (mix 4), and room sound leaks
+  into the effects track (16 hits on the original alone). The synthetic pops and bass hits went to the music
+  track in both. Not yet measured on a real edit: `sfx_track.py score OUTDIR "Project"` compares `effects.tsv`
+  with a project's own sound effects (the test to run on the ad above). Treat `effects.tsv` as candidates and
   listen to each.
 
 Measured on the same ad (ground truth: its CapCut project): all 5 main-track cuts were among the 22 events, with

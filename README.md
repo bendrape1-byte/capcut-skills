@@ -32,7 +32,9 @@ python3 ~/.claude/skills/capcut/scripts/harvest.py
 ```
 
 `install.sh` links the eight skills into `~/.claude/skills/` and creates a Python env in `~/.claude/capcut/`
-with mlx-whisper (local transcription, Apple Silicon) and pyphen. `harvest.py` goes through your CapCut
+with mlx-whisper (local transcription, Apple Silicon), pyphen and onnxruntime. `/capcut-learn` downloads a
+sound-separation model (~149 MB, BandIt v2, weights CC BY-SA 4.0) the first time it looks for sound effects; that
+code is ported from [rea-video](https://github.com/JuneYaooo/rea-video) (Apache 2.0). `harvest.py` goes through your CapCut
 projects and catalogs every effect, transition, font and animation you've used, with the ids Claude needs to
 clone them. The catalog stays on your machine.
 
